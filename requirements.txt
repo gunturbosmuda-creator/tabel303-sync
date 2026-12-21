@@ -1,0 +1,14 @@
+# Dependency inti scraping & parsing HTML
+requests==2.32.3
+beautifulsoup4==4.12.3
+urllib3==2.2.3
+
+# Dukungan zona waktu Asia/Jakarta (diperlukan jika Python/runner tidak menyertakan tzdata sistem)
+tzdata==2024.2
+
+# Fallback headless browser untuk proteksi/challenge Cloudflare (diinstal Chromium saat dibutuhkan)
+playwright==1.49.1
+
+# Integrasi opsional Google Sheets (aktif hanya jika SPREADSHEET_ID & GOOGLE_SERVICE_ACCOUNT_JSON diisi)
+gspread==6.1.4
+google-auth==2.37.0

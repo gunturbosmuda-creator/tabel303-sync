@@ -1,0 +1,6 @@
+{
+  "name": "Tabel303 Sync",
+  "description": "Panel pembaca data JSON hasil scraping harian tabel303.com dan paket lengkap bot GitHub Actions otomatis (19.00 WIB).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
