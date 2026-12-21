@@ -1,10 +1,10 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2026-12-21 21:30:39 WIB",
-  "last_updated_iso": "2026-12-21T21:30:39.927925+07:00",
+  "last_updated": "2026-12-21 23:02:27 WIB",
+  "last_updated_iso": "2026-12-21T23:02:27.191371+07:00",
   "total_categories": 5,
-  "total_rows": 150,
+  "total_rows": 151,
   "categories": {
     "hk-sgp-sdy": {
       "label": "HK / SGP / SDY",
@@ -194,6 +194,12 @@
           "HK": "0433",
           "SGP": "5467",
           "SDY": "5091"
+        },
+        {
+          "Tanggal": "21-11-2026",
+          "HK": "9274",
+          "SGP": "2270",
+          "SDY": "9007"
         }
       ]
     },
