@@ -1,4 +1,5 @@
 name: Bot Tabel303 Otomatis (00.00 - 05.30 WIB)
+# aktif
 
 on:
   schedule:
