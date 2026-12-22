@@ -241,17 +241,17 @@ export function DataPanel({
       {/* Intro Heading + Clean Metadata */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl [text-wrap:balance]">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
             Panel Data Hasil Tabel303
           </h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#475569]">
-            <span>Sumber aktif: {ORIGIN_LABEL[sourceOrigin]}</span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+            <span>Sumber aktif: <span className="text-slate-200">{ORIGIN_LABEL[sourceOrigin]}</span></span>
             <span aria-hidden="true">·</span>
             <a
               href={payload.source}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[#0F766E] hover:underline"
+              className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
             >
               {payload.source}
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -264,7 +264,7 @@ export function DataPanel({
           <button
             type="button"
             onClick={handleDownloadAllCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Unduh Semua CSV
@@ -272,37 +272,37 @@ export function DataPanel({
         </div>
       </div>
 
-      {/* Summary Strip (Single Elevation, Hairline Dividers) */}
-      <div className="grid grid-cols-2 divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      {/* Summary Strip (Single Elevation, Translucent Glass) */}
+      <div className="grid grid-cols-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-md sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-4">
-          <div className="text-xs text-[#64748B]">Terakhir diperbarui</div>
-          <div className="mt-1 font-mono text-sm font-semibold text-[#0F172A] tabular-nums">
+          <div className="text-xs text-slate-400">Terakhir diperbarui</div>
+          <div className="mt-1 font-mono text-sm font-semibold text-white tabular-nums">
             {payload.last_updated}
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs text-[#64748B]">Total baris tersimpan</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-[#0F172A] tabular-nums">
+          <div className="text-xs text-slate-400">Total baris tersimpan</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-white tabular-nums">
             {stats.rowCount}
-            <span className="ml-1.5 font-sans text-xs font-normal text-[#64748B]">
+            <span className="ml-1.5 font-sans text-xs font-normal text-slate-400">
               dari {stats.categoryCount} kategori
             </span>
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs text-[#64748B]">Hasil resmi terisi</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-[#0F766E] tabular-nums">
+          <div className="text-xs text-slate-400">Hasil resmi terisi</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-emerald-300 tabular-nums">
             {stats.officialCellCount}
-            <span className="ml-1.5 font-sans text-xs font-normal text-[#64748B]">
+            <span className="ml-1.5 font-sans text-xs font-normal text-slate-400">
               angka
             </span>
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="text-xs text-[#64748B]">Menunggu hasil (-)</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-[#B45309] tabular-nums">
+          <div className="text-xs text-slate-400">Menunggu hasil (-)</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-amber-300 tabular-nums">
             {stats.pendingCellCount}
-            <span className="ml-1.5 font-sans text-xs font-normal text-[#64748B]">
+            <span className="ml-1.5 font-sans text-xs font-normal text-slate-400">
               sel kosong
             </span>
           </div>
@@ -310,7 +310,7 @@ export function DataPanel({
       </div>
 
       {/* Data Source Connection Bar */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+      <section className="rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md">
         <form
           onSubmit={handleFetchUrl}
           className="flex flex-col gap-3 lg:flex-row lg:items-center"
@@ -325,7 +325,7 @@ export function DataPanel({
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://raw.githubusercontent.com/username/repo/main/data/results.json"
-              className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+              className="w-full rounded-lg border border-white/15 bg-[#0F172A] px-3.5 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
             />
           </div>
 
@@ -333,7 +333,7 @@ export function DataPanel({
             <button
               type="submit"
               disabled={isLoading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#115E59] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/45 bg-cyan-500/25 px-4 py-2 text-xs font-semibold text-cyan-50 transition-colors hover:bg-cyan-500/35 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
@@ -347,8 +347,8 @@ export function DataPanel({
               onClick={() => setShowTokenField((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 showTokenField || tokenInput
-                  ? 'border-[#0F766E]/40 bg-[#F0FDFA] text-[#0F766E]'
-                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F1F5F9]'
+                  ? 'border-emerald-400/45 bg-emerald-500/20 text-emerald-100'
+                  : 'border-white/15 bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]'
               }`}
             >
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
@@ -365,7 +365,7 @@ export function DataPanel({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#334155] transition-colors hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               Unggah JSON
@@ -377,7 +377,7 @@ export function DataPanel({
                 setPasteError(null);
                 setIsPasteOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#334155] transition-colors hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
               Tempel JSON
@@ -390,7 +390,7 @@ export function DataPanel({
                   setErrorMsg(null);
                   onResetSnapshot();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#475569] transition-colors hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reset
@@ -400,10 +400,10 @@ export function DataPanel({
         </form>
 
         {showTokenField && (
-          <div className="mt-3 flex flex-col gap-2 border-t border-[#E2E8F0] pt-3 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3 sm:flex-row sm:items-center">
             <label
               htmlFor="github-pat"
-              className="text-xs font-medium text-[#475569] whitespace-nowrap shrink-0"
+              className="text-xs font-medium text-slate-300 whitespace-nowrap shrink-0"
             >
               GitHub Token (opsional):
             </label>
@@ -413,9 +413,9 @@ export function DataPanel({
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value)}
               placeholder="github_pat_... (izin Contents: Read-only, tersimpan lokal di browser ini)"
-              className="w-full max-w-lg rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+              className="w-full max-w-lg rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
             />
-            <span className="text-[11px] text-[#64748B]">
+            <span className="text-[11px] text-slate-400">
               URL raw otomatis dikonversi ke GitHub Contents API bila token diisi.
             </span>
           </div>
@@ -424,7 +424,7 @@ export function DataPanel({
         {errorMsg && (
           <div
             role="alert"
-            className="mt-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]"
+            className="mt-3 rounded-lg border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-100"
           >
             <strong className="font-semibold">Gagal memuat data: </strong>
             {errorMsg}
@@ -433,13 +433,13 @@ export function DataPanel({
       </section>
 
       {/* Main Table Section */}
-      <section className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
+      <section className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-md">
         {/* Category Tabs */}
-        <div className="flex flex-col gap-3 border-b border-[#E2E8F0] px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-white/10 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="tablist"
             aria-label="Kategori tabel hasil"
-            className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"
           >
             {categoryKeys.map((key) => {
               const cat = payload.categories[key];
@@ -451,10 +451,10 @@ export function DataPanel({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveKey(key)}
-                  className={`rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-[#0F766E] text-white'
-                      : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                      ? 'border-cyan-400/60 bg-cyan-500/20 text-white'
+                      : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white'
                   }`}
                 >
                   {cat.label}
@@ -463,14 +463,14 @@ export function DataPanel({
             })}
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#64748B] whitespace-nowrap shrink-0">
+          <div className="flex items-center gap-2 text-xs text-slate-400 whitespace-nowrap shrink-0">
             <span className="tabular-nums">
               Menampilkan {filteredRows.length} dari {activeCategory?.rows.length ?? 0} baris
             </span>
             {activePendingCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#B45309] tabular-nums">
+                <span className="text-amber-300 tabular-nums">
                   {activePendingCount} sel belum keluar
                 </span>
               </>
@@ -479,11 +479,11 @@ export function DataPanel({
         </div>
 
         {/* Search & Export Toolbar */}
-        <div className="flex flex-col gap-3 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 border-b border-white/10 bg-[#0B1220]/60 px-4 py-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1 max-w-xs">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
                 aria-hidden="true"
               />
               <label htmlFor="search-table" className="sr-only">
@@ -495,16 +495,16 @@ export function DataPanel({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari tanggal (mis. 21-12-2026) atau angka"
-                className="w-full rounded-lg border border-[#CBD5E1] bg-white py-1.5 pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+                className="w-full rounded-lg border border-white/15 bg-[#0F172A] py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
               />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs text-[#334155] cursor-pointer select-none whitespace-nowrap">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none whitespace-nowrap">
               <input
                 type="checkbox"
                 checked={onlyPending}
                 onChange={(e) => setOnlyPending(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#0F766E] accent-[#0F766E]"
+                className="h-3.5 w-3.5 rounded border-white/20 bg-[#0F172A] accent-cyan-400"
               />
               Hanya belum lengkap (-)
             </label>
@@ -514,7 +514,7 @@ export function DataPanel({
               onClick={() =>
                 setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))
               }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] transition-colors hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowDownUp className="h-3.5 w-3.5" aria-hidden="true" />
               {sortOrder === 'desc' ? 'Terbaru dulu' : 'Terlama dulu'}
@@ -526,10 +526,10 @@ export function DataPanel({
               type="button"
               onClick={handleCopyCsv}
               disabled={!activeCategory || filteredRows.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedCsv ? (
-                <Check className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
               ) : (
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               )}
@@ -539,7 +539,7 @@ export function DataPanel({
               type="button"
               onClick={handleDownloadCategoryCsv}
               disabled={!activeCategory || filteredRows.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Unduh CSV
@@ -550,25 +550,25 @@ export function DataPanel({
         {/* High-Density Data Table */}
         <div className="overflow-x-auto">
           {isLoading ? (
-            <div className="space-y-0 divide-y divide-[#E2E8F0]" aria-busy="true">
+            <div className="space-y-0 divide-y divide-white/10" aria-busy="true">
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
                   className="flex h-10 items-center gap-4 px-5 animate-pulse"
                 >
-                  <div className="h-3 w-28 rounded bg-[#E2E8F0]" />
-                  <div className="h-3 w-16 rounded bg-[#E2E8F0]" />
-                  <div className="h-3 w-16 rounded bg-[#E2E8F0]" />
-                  <div className="h-3 w-16 rounded bg-[#E2E8F0]" />
+                  <div className="h-3 w-28 rounded bg-white/10" />
+                  <div className="h-3 w-16 rounded bg-white/10" />
+                  <div className="h-3 w-16 rounded bg-white/10" />
+                  <div className="h-3 w-16 rounded bg-white/10" />
                 </div>
               ))}
             </div>
           ) : !activeCategory || filteredRows.length === 0 ? (
             <div className="px-6 py-12 text-center">
-              <p className="text-sm font-medium text-[#0F172A]">
+              <p className="text-sm font-medium text-white">
                 Tidak ada baris yang cocok dengan filter Anda
               </p>
-              <p className="mt-1 text-xs text-[#64748B]">
+              <p className="mt-1 text-xs text-slate-400">
                 Ubah kata kunci pencarian tanggal atau matikan filter baris belum lengkap.
               </p>
               {(searchQuery || onlyPending) && (
@@ -578,7 +578,7 @@ export function DataPanel({
                     setSearchQuery('');
                     setOnlyPending(false);
                   }}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9] cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] cursor-pointer"
                 >
                   Bersihkan filter
                 </button>
@@ -587,12 +587,12 @@ export function DataPanel({
           ) : (
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                <tr className="border-b border-white/10 bg-[#0F172A]/80">
                   {activeCategory.columns.map((col, idx) => (
                     <th
                       key={col}
                       scope="col"
-                      className={`h-10 px-5 text-xs font-semibold text-[#334155] whitespace-nowrap ${
+                      className={`h-10 px-5 text-xs font-semibold text-slate-200 whitespace-nowrap ${
                         idx === 0 ? 'text-left' : 'text-right'
                       }`}
                     >
@@ -601,13 +601,13 @@ export function DataPanel({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-white/[0.06]">
                 {filteredRows.map((row, rowIdx) => {
                   const rowKey = `${resolvedKey}-${row[activeCategory.columns[0]] ?? rowIdx}`;
                   return (
                     <tr
                       key={rowKey}
-                      className="h-11 even:bg-[#F8FAFC] transition-colors hover:bg-[#EFF6FF]/60"
+                      className="h-11 even:bg-white/[0.025] transition-colors hover:bg-cyan-500/[0.08]"
                     >
                       {activeCategory.columns.map((col, colIdx) => {
                         const rawVal = row[col] ?? '-';
@@ -617,16 +617,16 @@ export function DataPanel({
                             key={col}
                             className={`px-5 font-mono text-[13px] tabular-nums whitespace-nowrap ${
                               colIdx === 0
-                                ? 'text-left text-[#334155]'
+                                ? 'text-left text-slate-300'
                                 : pending
-                                  ? 'text-right text-[#B45309]'
-                                  : 'text-right font-medium text-[#0F172A]'
+                                  ? 'text-right text-amber-300'
+                                  : 'text-right font-semibold text-white'
                             }`}
                           >
                             {pending ? (
                               <span
                                 title="Belum keluar di sumber"
-                                className="font-sans text-xs text-[#B45309]"
+                                className="font-sans text-xs text-amber-300"
                               >
                                 - (belum keluar)
                               </span>
@@ -648,21 +648,21 @@ export function DataPanel({
       {/* Paste JSON Modal */}
       {isPasteOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="paste-modal-title"
         >
-          <div className="w-full max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-[#0F172A] p-5 text-slate-100 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2
                   id="paste-modal-title"
-                  className="text-base font-semibold text-[#0F172A]"
+                  className="text-base font-semibold text-white"
                 >
                   Tempel Isi `data/results.json`
                 </h2>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <p className="mt-1 text-xs text-slate-400">
                   Salin isi file JSON dari repository GitHub lalu tempel di bawah. Data akan divalidasi dan disimpan sementara di cache browser.
                 </p>
               </div>
@@ -670,7 +670,7 @@ export function DataPanel({
                 type="button"
                 onClick={() => setIsPasteOpen(false)}
                 aria-label="Tutup dialog"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                className="rounded-lg border border-white/15 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -682,11 +682,11 @@ export function DataPanel({
               rows={12}
               spellCheck={false}
               placeholder='{"source": "https://tabel303.com/", "last_updated": "...", "categories": { ... }}'
-              className="mt-4 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
+              className="mt-4 w-full rounded-xl border border-white/15 bg-[#080F1E] p-3 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
             />
 
             {pasteError && (
-              <p className="mt-2 text-xs text-[#B91C1C]" role="alert">
+              <p className="mt-2 text-xs text-rose-300" role="alert">
                 {pasteError}
               </p>
             )}
@@ -695,7 +695,7 @@ export function DataPanel({
               <button
                 type="button"
                 onClick={() => setIsPasteOpen(false)}
-                className="rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9] cursor-pointer"
+                className="rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.1] cursor-pointer"
               >
                 Batal
               </button>
@@ -703,7 +703,7 @@ export function DataPanel({
                 type="button"
                 onClick={handleApplyPaste}
                 disabled={!pasteText.trim()}
-                className="rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-medium text-white hover:bg-[#115E59] disabled:opacity-50 cursor-pointer"
+                className="rounded-lg border border-cyan-400/50 bg-cyan-500/25 px-4 py-2 text-xs font-semibold text-cyan-50 hover:bg-cyan-500/35 disabled:opacity-50 cursor-pointer"
               >
                 Muat ke Panel
               </button>

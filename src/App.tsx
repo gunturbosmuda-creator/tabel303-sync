@@ -2,17 +2,15 @@ import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Database,
-  Download,
-  FileCode2,
   Grid2x2,
-  Menu,
-  Smartphone,
+  Layers,
   WifiOff,
-  X,
 } from 'lucide-react';
 import { DEFAULT_RESULTS_PAYLOAD, REPO_FILES } from './data/repoFiles';
 import { DataPanel } from './components/DataPanel';
 import { GaskanView } from './components/GaskanView';
+import { PredixView } from './components/PredixView';
+import { AlurLogikaView } from './components/AlurLogikaView';
 import { AndroidAppView } from './components/AndroidAppView';
 import { RepoFilesView } from './components/RepoFilesView';
 import { ArchitectureView } from './components/ArchitectureView';
@@ -38,9 +36,8 @@ const NAV_ITEMS: Array<{
 }> = [
   { id: 'panel', label: 'Panel Data', mobileLabel: 'Data', icon: Database },
   { id: 'gaskan', label: 'Gaskan', mobileLabel: 'Gaskan', icon: Grid2x2 },
-  { id: 'android', label: 'APK Android', mobileLabel: 'APK', icon: Smartphone },
-  { id: 'files', label: 'Berkas Bot', mobileLabel: 'Berkas', icon: FileCode2 },
-  { id: 'guide', label: 'Panduan', mobileLabel: 'Panduan', icon: BookOpen },
+  { id: 'predix', label: 'Predix', mobileLabel: 'Predix', icon: Layers },
+  { id: 'alur-logika', label: 'Alur Logika', mobileLabel: 'Alur', icon: BookOpen },
 ];
 
 interface ToastState {
@@ -50,7 +47,6 @@ interface ToastState {
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<NavSection>('panel');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isOnline = useOnlineStatus();
 
   const [payload, setPayload] = useState<ResultsPayload>(() => {
@@ -101,7 +97,6 @@ export default function App() {
     }
   });
 
-  const [isZipping, setIsZipping] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
 
   useEffect(() => {
@@ -165,6 +160,18 @@ export default function App() {
     }
   }
 
+  async function handleRefreshFromGitHub(): Promise<boolean> {
+    if (!savedUrl) return false;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+    try {
+      const fresh = await fetchResultsFromUrl(savedUrl, savedToken);
+      handleUpdatePayload(fresh, 'github');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function handleSaveConnection(url: string, token: string) {
     setSavedUrl(url);
     setSavedToken(token);
@@ -193,38 +200,34 @@ export default function App() {
   }
 
   async function handleDownloadZip() {
-    setIsZipping(true);
     try {
       await downloadRepoZip(REPO_FILES);
       notify('Berhasil mengunduh paket tabel303-github-actions-bot.zip.');
     } catch {
       notify('Gagal membuat file ZIP paket bot.', 'error');
-    } finally {
-      setIsZipping(false);
     }
   }
 
   function navigateTo(section: NavSection) {
     setActiveNav(section);
-    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EEF2F6] text-[#0F172A]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-[#CBD5E1] bg-white/95 backdrop-blur-sm">
+    <div className="min-h-screen flex flex-col bg-[#080F1E] text-slate-100">
+      {/* Unified Dark Glass Top Bar matching Predix */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1220]/90 backdrop-blur-md">
         <div className="mx-auto flex h-12 md:h-14 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-element wordmark */}
+          {/* Zone 1: Wordmark */}
           <button
             type="button"
             onClick={() => navigateTo('panel')}
-            className="text-base font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Tabel303 Sync
+            Tabel303 <span className="text-cyan-300">Sync</span>
           </button>
 
-          {/* Zone 2: 5 single-line text nav links */}
+          {/* Zone 2: 4 Clean Single-Line Nav Links */}
           <nav
             aria-label="Navigasi utama"
             className="hidden md:flex items-center gap-6"
@@ -238,15 +241,15 @@ export default function App() {
                   onClick={() => navigateTo(item.id)}
                   className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'text-[#0F766E]'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'text-cyan-300'
+                      : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   {item.label}
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#0F766E]"
+                      className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-cyan-400"
                     />
                   )}
                 </button>
@@ -254,63 +257,13 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleDownloadZip}
-              disabled={isZipping}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#115E59] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              {isZipping ? 'Menyiapkan...' : 'Unduh Paket'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
-              className="inline-flex md:hidden items-center justify-center rounded-lg border border-[#CBD5E1] bg-white p-1.5 text-[#0F172A] cursor-pointer"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Menu className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
+          {/* Zone 3: Spacer / Subtle Date Tag */}
+          <div className="hidden sm:flex items-center gap-2 shrink-0 text-[11px] font-mono text-slate-400 tabular-nums">
+            <span className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-slate-300">
+              {payload.last_updated}
+            </span>
           </div>
         </div>
-
-        {/* Mobile Drawer Extra Actions */}
-        {mobileMenuOpen && (
-          <div className="border-t border-[#E2E8F0] bg-white px-4 py-3 md:hidden">
-            <div className="flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={() => navigateTo('architecture')}
-                className={`rounded-lg px-3 py-2.5 text-left text-sm font-medium ${
-                  activeNav === 'architecture'
-                    ? 'bg-[#F0FDFA] text-[#0F766E]'
-                    : 'text-[#334155]'
-                }`}
-              >
-                Arsitektur & Jadwal Cloud
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  void handleDownloadZip();
-                }}
-                disabled={isZipping}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2.5 text-xs font-medium text-white"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                {isZipping ? 'Menyiapkan...' : 'Unduh Paket Bot (.zip)'}
-              </button>
-            </div>
-          </div>
-        )}
       </header>
 
       {/* Main Content */}
@@ -332,6 +285,16 @@ export default function App() {
           <GaskanView payload={payload} onNotify={notify} />
         )}
 
+        {activeNav === 'predix' && (
+          <PredixView
+            payload={payload}
+            onRefreshSource={handleRefreshFromGitHub}
+            onNotify={notify}
+          />
+        )}
+
+        {activeNav === 'alur-logika' && <AlurLogikaView />}
+
         {activeNav === 'android' && (
           <AndroidAppView
             onDownloadZip={handleDownloadZip}
@@ -352,37 +315,37 @@ export default function App() {
         {activeNav === 'guide' && <SetupGuideView onNotify={notify} />}
       </main>
 
-      {/* Quiet Footer (Desktop) */}
-      <footer className="hidden md:block border-t border-[#CBD5E1] bg-white">
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 py-4 text-xs text-[#64748B] lg:px-8">
+      {/* Quiet Dark Footer (Desktop) */}
+      <footer className="hidden md:block border-t border-white/10 bg-[#0B1220]">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 py-4 text-xs text-slate-400 lg:px-8">
           <span>
             Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY 13.50 · SGP 17.05 · HK 23.00 WIB
           </span>
           <div className="flex items-center gap-5">
             <button
               type="button"
-              onClick={() => navigateTo('architecture')}
-              className="text-[#475569] hover:text-[#0F172A] hover:underline cursor-pointer"
+              onClick={() => navigateTo('predix')}
+              className="text-slate-300 hover:text-cyan-300 hover:underline cursor-pointer"
             >
-              Arsitektur
+              Predix
             </button>
             <button
               type="button"
-              onClick={() => navigateTo('android')}
-              className="text-[#0F766E] hover:underline cursor-pointer"
+              onClick={() => navigateTo('alur-logika')}
+              className="text-cyan-300 hover:underline cursor-pointer"
             >
-              Pasang di Android
+              Alur Logika
             </button>
           </div>
         </div>
       </footer>
 
-      {/* Android / Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar (4 clean tabs) */}
       <nav
-        aria-label="Navigasi bawah Android"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#CBD5E1] bg-white/95 backdrop-blur-sm pb-safe md:hidden"
+        aria-label="Navigasi bawah"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0B1220]/95 backdrop-blur-md pb-safe md:hidden"
       >
-        <div className="grid h-14 grid-cols-5">
+        <div className="grid h-14 grid-cols-4">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeNav === item.id;
@@ -391,8 +354,8 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => navigateTo(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                  active ? 'text-[#0F766E]' : 'text-[#64748B]'
+                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  active ? 'text-cyan-300' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <Icon className="h-4.5 w-4.5" aria-hidden="true" />
@@ -407,7 +370,7 @@ export default function App() {
       {!isOnline && (
         <div
           role="status"
-          className="fixed bottom-16 left-3 right-3 z-40 flex items-center justify-center gap-2 rounded-lg border border-[#FCD34D] bg-[#FFFBEB] px-3.5 py-2 text-xs font-medium text-[#92400E] md:bottom-5 md:left-5 md:right-auto"
+          className="fixed bottom-16 left-3 right-3 z-40 flex items-center justify-center gap-2 rounded-lg border border-amber-400/40 bg-amber-950/90 px-3.5 py-2 text-xs font-medium text-amber-200 backdrop-blur-md md:bottom-5 md:left-5 md:right-auto"
         >
           <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Mode offline — menampilkan data tersimpan terakhir di perangkat.
@@ -418,10 +381,10 @@ export default function App() {
       {toast && (
         <div
           role={toast.tone === 'error' ? 'alert' : 'status'}
-          className={`fixed bottom-16 right-4 z-50 max-w-sm rounded-lg border px-4 py-2.5 text-xs font-medium shadow-sm transition-opacity md:bottom-5 md:right-5 ${
+          className={`fixed bottom-16 right-4 z-50 max-w-sm rounded-lg border px-4 py-2.5 text-xs font-medium shadow-lg backdrop-blur-md transition-opacity md:bottom-5 md:right-5 ${
             toast.tone === 'error'
-              ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
-              : 'border-[#CBD5E1] bg-[#0F172A] text-white'
+              ? 'border-rose-400/45 bg-rose-950/90 text-rose-100'
+              : 'border-cyan-400/40 bg-[#0F172A]/95 text-slate-100'
           }`}
         >
           {toast.message}

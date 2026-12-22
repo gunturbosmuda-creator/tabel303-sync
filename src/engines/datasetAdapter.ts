@@ -1,0 +1,312 @@
+import type { ResultsPayload } from '../types';
+import { BOS_LIST, calculateBosQuotas, type BosId } from '../utils/gaskanUtils';
+import type {
+  PredixBosInput,
+  PredixBosKey,
+  PredixDataset,
+  PredixFrequencyItem,
+} from './types';
+
+const BOS_ID_TO_KEY: Record<BosId, PredixBosKey> = {
+  sdy: 'sdy',
+  'hk-lotto': 'lotto',
+  'hk-pools': 'pools',
+};
+
+const BOS_KEY_LABEL: Record<PredixBosKey, string> = {
+  sdy: 'SDY',
+  lotto: 'HK Lotto',
+  pools: 'HK Pools',
+};
+
+export function getAvailablePredixMonths(
+  payload: ResultsPayload
+): Array<{ monthKey: string; monthLabel: string }> {
+  const map = new Map<string, string>();
+  for (const bos of BOS_LIST) {
+    const res = calculateBosQuotas(payload, bos);
+    for (const m of res.months) {
+      if (!map.has(m.monthKey)) map.set(m.monthKey, m.monthLabel);
+    }
+  }
+  return Array.from(map.entries())
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([monthKey, monthLabel]) => ({ monthKey, monthLabel }));
+}
+
+export function buildDatasetFromTabel303(
+  payload: ResultsPayload,
+  selectedMonthKey?: string
+): PredixDataset {
+  const available = getAvailablePredixMonths(payload);
+  const targetMonthKey = selectedMonthKey || available[0]?.monthKey || '';
+  const targetMonthLabel =
+    available.find((m) => m.monthKey === targetMonthKey)?.monthLabel ||
+    'Bulan Aktif';
+
+  const bosMap = {} as Record<PredixBosKey, PredixBosInput>;
+  let hasPartialWarning = false;
+
+  for (const bosCfg of BOS_LIST) {
+    const key = BOS_ID_TO_KEY[bosCfg.id];
+    const calc = calculateBosQuotas(payload, bosCfg);
+    const month =
+      calc.months.find((m) => m.monthKey === targetMonthKey) ?? calc.months[0];
+
+    if (!month) {
+      hasPartialWarning = true;
+      bosMap[key] = {
+        id: key,
+        name: BOS_KEY_LABEL[key],
+        periodLabel: targetMonthLabel,
+        firstDate: null,
+        lastDate: null,
+        drawCount: 0,
+        counts: { belum: 0, sisa: 0, habis: 0, pinjam: 0 },
+        sedikit: [],
+        palingBanyak: [],
+        belum: [],
+        isPartial: true,
+        partialNotes: [`Data kategori ${bosCfg.name} tidak ditemukan di Tabel303 Sync.`],
+      };
+      continue;
+    }
+
+    const partialNotes: string[] = [];
+    if (month.drawCount < 5) {
+      partialNotes.push(
+        `Baru ada ${month.drawCount} hari keluaran pada ${month.monthLabel} (sampel masih awal bulan).`
+      );
+    }
+    if (month.monthKey !== targetMonthKey) {
+      partialNotes.push(
+        `Menampilkan periode terdekat ${month.monthLabel} karena ${targetMonthLabel} belum tersedia.`
+      );
+    }
+
+    const palingBanyak: PredixFrequencyItem[] = month.mostFrequent.map((e) => ({
+      number: e.number,
+      count: e.usedCount,
+    }));
+
+    const isPartial = partialNotes.length > 0;
+    if (isPartial) hasPartialWarning = true;
+
+    bosMap[key] = {
+      id: key,
+      name: BOS_KEY_LABEL[key],
+      periodLabel: month.monthLabel,
+      firstDate: month.firstDate,
+      lastDate: month.lastDate,
+      drawCount: month.drawCount,
+      counts: {
+        belum: month.belumList.length,
+        sisa: month.sisaList.length,
+        habis: month.habisList.length,
+        pinjam: month.pinjamList.length,
+      },
+      sedikit: month.leastFrequentUsed.map((e) => e.number),
+      palingBanyak,
+      belum: month.belumList.map((e) => e.number),
+      declaredTotals: {
+        sedikit: month.leastFrequentUsed.length,
+        palingBanyak: month.mostFrequent.length,
+        belum: month.belumList.length,
+      },
+      isPartial,
+      partialNotes,
+    };
+  }
+
+  return {
+    sourceLabel: `Tabel303 Sync (${payload.last_updated})`,
+    monthKey: targetMonthKey,
+    monthLabel: targetMonthLabel,
+    isManual: false,
+    hasPartialWarning,
+    lastUpdated: payload.last_updated,
+    bos: bosMap,
+  };
+}
+
+function normalizeTwoDigit(raw: string): string | null {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 0) return null;
+  if (digits.length === 1) return digits.padStart(2, '0');
+  const n = Number(digits.slice(-2));
+  if (Number.isNaN(n) || n < 0 || n > 99) return null;
+  return String(n).padStart(2, '0');
+}
+
+function uniqueSortedNumbers(tokens: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const tok of tokens) {
+    const n = normalizeTwoDigit(tok);
+    if (n && !seen.has(n)) {
+      seen.add(n);
+      out.push(n);
+    }
+  }
+  return out;
+}
+
+function extractFrequencyList(text: string): PredixFrequencyItem[] {
+  const seen = new Set<string>();
+  const items: PredixFrequencyItem[] = [];
+  // Format: 67(4x), 67(4×), 67:4, atau angka biasa 67 (default count 2)
+  const regex = /\b(\d{1,2})\s*(?:\(\s*(\d+)\s*[x×]?\s*\)|:\s*(\d+))?/gi;
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(text)) !== null) {
+    const num = normalizeTwoDigit(m[1]);
+    if (!num || seen.has(num)) continue;
+    const count = Number(m[2] || m[3] || '2');
+    seen.add(num);
+    items.push({ number: num, count: Number.isFinite(count) && count > 0 ? count : 2 });
+  }
+  return items.sort((a, b) => b.count - a.count || a.number.localeCompare(b.number));
+}
+
+function detectDeclaredTotal(headerPart: string): number | undefined {
+  const m = headerPart.match(/\((\d+)\)/);
+  return m ? Number(m[1]) : undefined;
+}
+
+/**
+ * Mengurai teks simulasi Paste Manual ke format PredixDataset secara deterministik.
+ * Mendukung format JSON maupun teks per baris:
+ *   SDY Belum (56): 00, 01, 02 ...
+ *   SDY Paling Banyak: 67(4x), 06(3x) ...
+ *   SDY Sedikit (12): 03, 04 ...
+ */
+export function parseManualPredixInput(
+  rawText: string,
+  baseDataset: PredixDataset
+): PredixDataset {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    throw new Error('Teks simulasi manual masih kosong.');
+  }
+
+  // Dukungan cepat jika user menempel JSON PredixDataset langsung
+  if (trimmed.startsWith('{')) {
+    const parsed = JSON.parse(trimmed) as Partial<PredixDataset>;
+    if (!parsed.bos) {
+      throw new Error('JSON manual harus memiliki properti "bos" (sdy, lotto, pools).');
+    }
+    const mergedBos: Record<PredixBosKey, PredixBosInput> = {
+      sdy: { ...baseDataset.bos.sdy, ...(parsed.bos.sdy ?? {}) },
+      lotto: { ...baseDataset.bos.lotto, ...(parsed.bos.lotto ?? {}) },
+      pools: { ...baseDataset.bos.pools, ...(parsed.bos.pools ?? {}) },
+    };
+    const hasPartial = Object.values(mergedBos).some((b) => b.isPartial);
+    return {
+      sourceLabel: 'Simulasi Paste Manual (JSON)',
+      monthKey: parsed.monthKey || baseDataset.monthKey,
+      monthLabel: parsed.monthLabel || 'Simulasi Manual',
+      isManual: true,
+      hasPartialWarning: hasPartial,
+      lastUpdated: new Date().toLocaleString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+      }) + ' WIB',
+      bos: mergedBos,
+    };
+  }
+
+  // Clone struktur awal kosong untuk masing-masing bos agar bersih saat simulasi
+  const nextBos: Record<PredixBosKey, PredixBosInput> = {
+    sdy: { ...baseDataset.bos.sdy, sedikit: [], palingBanyak: [], belum: [], partialNotes: [], isPartial: false, declaredTotals: {} },
+    lotto: { ...baseDataset.bos.lotto, sedikit: [], palingBanyak: [], belum: [], partialNotes: [], isPartial: false, declaredTotals: {} },
+    pools: { ...baseDataset.bos.pools, sedikit: [], palingBanyak: [], belum: [], partialNotes: [], isPartial: false, declaredTotals: {} },
+  };
+
+  let matchedLines = 0;
+  let activeBos: PredixBosKey = 'sdy';
+  const lines = trimmed.split(/\r?\n/);
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const lower = line.toLowerCase();
+
+    if (/\bsdy\b|sydney/.test(lower)) activeBos = 'sdy';
+    else if (/\blotto\b|hk\s*lotto/.test(lower)) activeBos = 'lotto';
+    else if (/\bpools\b|hk\s*pools/.test(lower)) activeBos = 'pools';
+
+    const colonIdx = line.indexOf(':');
+    if (colonIdx === -1) continue;
+
+    const header = line.slice(0, colonIdx);
+    const body = line.slice(colonIdx + 1).trim();
+    const headerLower = header.toLowerCase();
+    const declared = detectDeclaredTotal(header);
+    const target = nextBos[activeBos];
+
+    if (/belum/.test(headerLower)) {
+      const nums = uniqueSortedNumbers(body.split(/[\s,·;|/]+/));
+      target.belum = nums;
+      if (declared !== undefined) {
+        target.declaredTotals = { ...target.declaredTotals, belum: declared };
+        if (nums.length < declared) {
+          target.isPartial = true;
+          target.partialNotes.push(
+            `Kategori Belum terpotong: terbaca ${nums.length} dari header (${declared}).`
+          );
+        }
+      }
+      target.counts = { ...target.counts, belum: nums.length };
+      matchedLines += 1;
+    } else if (/banyak|hot|top/.test(headerLower)) {
+      const freqs = extractFrequencyList(body);
+      target.palingBanyak = freqs;
+      if (declared !== undefined) {
+        target.declaredTotals = { ...target.declaredTotals, palingBanyak: declared };
+        if (freqs.length < declared) {
+          target.isPartial = true;
+          target.partialNotes.push(
+            `Kategori Paling Banyak terpotong: terbaca ${freqs.length} dari header (${declared}).`
+          );
+        }
+      }
+      matchedLines += 1;
+    } else if (/sedikit|jarang/.test(headerLower)) {
+      const nums = uniqueSortedNumbers(body.split(/[\s,·;|/]+/));
+      target.sedikit = nums;
+      if (declared !== undefined) {
+        target.declaredTotals = { ...target.declaredTotals, sedikit: declared };
+        if (nums.length < declared) {
+          target.isPartial = true;
+          target.partialNotes.push(
+            `Kategori Sedikit terpotong: terbaca ${nums.length} dari header (${declared}).`
+          );
+        }
+      }
+      matchedLines += 1;
+    }
+  }
+
+  if (matchedLines === 0) {
+    throw new Error(
+      'Format teks tidak dikenali. Gunakan pola seperti: "SDY Belum (56): 00, 01, 02" atau "SDY Paling Banyak: 67(4x), 06(3x)".'
+    );
+  }
+
+  // Tandai bos yang belum diisi sama sekali dalam teks simulasi
+  for (const key of ['sdy', 'lotto', 'pools'] as PredixBosKey[]) {
+    const b = nextBos[key];
+    if (b.belum.length === 0 && b.palingBanyak.length === 0 && b.sedikit.length === 0) {
+      b.isPartial = true;
+      b.partialNotes.push(`Tidak ada input untuk ${b.name} pada teks tempel.`);
+    }
+  }
+
+  return {
+    sourceLabel: 'Simulasi Paste Manual',
+    monthKey: baseDataset.monthKey,
+    monthLabel: `Simulasi · ${baseDataset.monthLabel}`,
+    isManual: true,
+    hasPartialWarning: Object.values(nextBos).some((b) => b.isPartial),
+    lastUpdated: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB',
+    bos: nextBos,
+  };
+}

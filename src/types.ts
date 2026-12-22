@@ -18,7 +18,15 @@ export interface ResultsPayload {
   categories: Record<string, CategoryData>;
 }
 
-export type NavSection = 'panel' | 'gaskan' | 'android' | 'files' | 'guide' | 'architecture';
+export type NavSection =
+  | 'panel'
+  | 'gaskan'
+  | 'predix'
+  | 'alur-logika'
+  | 'android'
+  | 'files'
+  | 'guide'
+  | 'architecture';
 
 export type DataSourceOrigin = 'snapshot' | 'github' | 'upload' | 'paste';
 

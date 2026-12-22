@@ -8,8 +8,8 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #eef2f6;
-    color: #0f172a;
+    background-color: #080f1e;
+    color: #f1f5f9;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
@@ -40,12 +40,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+  background-color: #334155;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #94a3b8;
+  background-color: #475569;
 }
 
 @media (prefers-reduced-motion: reduce) {

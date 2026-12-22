@@ -26,7 +26,7 @@ function getCellClass(
   isDimmed: boolean
 ): string {
   const dim = isDimmed ? 'opacity-15' : 'opacity-100';
-  const ring = isSelected ? 'ring-2 ring-[#0F172A] ring-offset-2 scale-[1.03] z-10' : '';
+  const ring = isSelected ? 'ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#080F1E] scale-[1.03] z-10' : '';
   switch (entry.status) {
     case 'belum':
       return `bg-white border-[#94A3B8] text-[#0F172A] hover:border-[#0F172A] ${dim} ${ring}`;
@@ -89,33 +89,33 @@ function BosSectionCard({
   }
 
   return (
-    <section className="overflow-hidden rounded-xl border border-[#CBD5E1] bg-white">
+    <section className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-md">
       {/* Header Bos */}
-      <div className="flex flex-col gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 border-b border-white/10 bg-[#0B1220]/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-[#0F172A]">
+          <h2 className="text-lg font-bold tracking-tight text-white">
             Bos {result.bos.name}
           </h2>
-          <p className="mt-0.5 text-xs text-[#475569]">
+          <p className="mt-0.5 text-xs text-slate-400">
             {month.monthLabel} · Data {month.firstDate ?? '-'} s.d. {month.lastDate ?? '-'} ·{' '}
             {month.drawCount} hari keluar ({month.totalPairs} pasangan depan/tengah/belakang)
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium tabular-nums">
-          <span className="inline-flex items-center gap-1.5 text-[#0F172A]">
+          <span className="inline-flex items-center gap-1.5 text-slate-100">
             <span className="h-2.5 w-2.5 rounded-sm border border-[#94A3B8] bg-white" aria-hidden="true" />
             Belum: <strong>{month.belumList.length}</strong>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#1D4ED8]">
+          <span className="inline-flex items-center gap-1.5 text-blue-300">
             <span className="h-2.5 w-2.5 rounded-sm bg-[#1D4ED8]" aria-hidden="true" />
             Sisa 1: <strong>{month.sisaList.length}</strong>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#DC2626]">
+          <span className="inline-flex items-center gap-1.5 text-red-300">
             <span className="h-2.5 w-2.5 rounded-sm bg-[#DC2626]" aria-hidden="true" />
             Habis: <strong>{month.habisList.length}</strong>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#A16207]">
+          <span className="inline-flex items-center gap-1.5 text-yellow-300">
             <span className="h-2.5 w-2.5 rounded-sm border border-[#CA8A04] bg-[#FACC15]" aria-hidden="true" />
             Pinjam: <strong>{month.pinjamList.length}</strong>
           </span>
@@ -123,15 +123,15 @@ function BosSectionCard({
       </div>
 
       {/* 3 Ringkasan Khusus Bos Ini */}
-      <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] border-b border-[#E2E8F0] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <div className="grid grid-cols-1 divide-y divide-white/10 border-b border-white/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {/* Belum Dikeluarkan */}
         <div className="p-4 sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="text-xs font-semibold text-[#0F172A]">
+              <h3 className="text-xs font-semibold text-white">
                 Belum Dikeluarkan ({month.belumList.length})
               </h3>
-              <p className="text-[11px] text-[#64748B]">Masih 0× keluar bulan ini</p>
+              <p className="text-[11px] text-slate-400">Masih 0× keluar bulan ini</p>
             </div>
             <button
               type="button"
@@ -142,17 +142,17 @@ function BosSectionCard({
                   month.belumList.map((e) => e.number)
                 )
               }
-              className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-medium text-[#334155] hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedKey === 'belum' ? (
-                <Check className="h-3 w-3 text-[#0F766E]" aria-hidden="true" />
+                <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
               ) : (
                 <Copy className="h-3 w-3" aria-hidden="true" />
               )}
               {copiedKey === 'belum' ? 'Disalin' : 'Salin'}
             </button>
           </div>
-          <div className="mt-2.5 max-h-28 overflow-y-auto font-mono text-xs leading-6 text-[#0F172A] tabular-nums">
+          <div className="mt-2.5 max-h-28 overflow-y-auto font-mono text-xs leading-6 text-slate-100 tabular-nums">
             {month.belumList.length === 0
               ? 'Semua angka 00–99 sudah keluar.'
               : month.belumList.map((e) => e.number).join(' · ')}
@@ -163,10 +163,10 @@ function BosSectionCard({
         <div className="p-4 sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="text-xs font-semibold text-[#0F172A]">
+              <h3 className="text-xs font-semibold text-white">
                 Paling Banyak Dikeluarkan
               </h3>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-slate-400">
                 Tertinggi: {month.maxUsedCount}× keluar
               </p>
             </div>
@@ -179,10 +179,10 @@ function BosSectionCard({
                   topMostEntries.map((e) => `${e.number}(${e.usedCount}x)`)
                 )
               }
-              className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-medium text-[#334155] hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedKey === 'banyak' ? (
-                <Check className="h-3 w-3 text-[#0F766E]" aria-hidden="true" />
+                <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
               ) : (
                 <Copy className="h-3 w-3" aria-hidden="true" />
               )}
@@ -191,7 +191,7 @@ function BosSectionCard({
           </div>
           <div className="mt-2.5 max-h-28 overflow-y-auto text-xs leading-6">
             {topMostEntries.length === 0 ? (
-              <span className="text-[#64748B]">Belum ada data keluar.</span>
+              <span className="text-slate-400">Belum ada data keluar.</span>
             ) : (
               <div className="flex flex-wrap gap-x-2.5 gap-y-1 font-mono tabular-nums">
                 {topMostEntries.map((e) => (
@@ -203,8 +203,8 @@ function BosSectionCard({
                       e.status === 'pinjam'
                         ? 'rounded bg-[#FACC15] px-1 font-bold text-[#0F172A]'
                         : e.status === 'habis'
-                          ? 'font-semibold text-[#DC2626]'
-                          : 'text-[#1D4ED8]'
+                          ? 'font-semibold text-red-300'
+                          : 'text-blue-300'
                     }`}
                   >
                     {e.number}({e.usedCount}×)
@@ -219,10 +219,10 @@ function BosSectionCard({
         <div className="p-4 sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="text-xs font-semibold text-[#0F172A]">
+              <h3 className="text-xs font-semibold text-white">
                 Paling Sedikit ({month.leastFrequentUsed.length})
               </h3>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-slate-400">
                 Sudah keluar {month.minUsedNonZero}× (selain 0×)
               </p>
             </div>
@@ -235,17 +235,17 @@ function BosSectionCard({
                   month.leastFrequentUsed.map((e) => e.number)
                 )
               }
-              className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-medium text-[#334155] hover:bg-[#F1F5F9] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedKey === 'sedikit' ? (
-                <Check className="h-3 w-3 text-[#0F766E]" aria-hidden="true" />
+                <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
               ) : (
                 <Copy className="h-3 w-3" aria-hidden="true" />
               )}
               {copiedKey === 'sedikit' ? 'Disalin' : 'Salin'}
             </button>
           </div>
-          <div className="mt-2.5 max-h-28 overflow-y-auto font-mono text-xs leading-6 text-[#1D4ED8] tabular-nums">
+          <div className="mt-2.5 max-h-28 overflow-y-auto font-mono text-xs leading-6 text-sky-300 tabular-nums">
             {month.leastFrequentUsed.length === 0
               ? 'Belum ada data.'
               : month.leastFrequentUsed.map((e) => e.number).join(' · ')}
@@ -287,17 +287,17 @@ function BosSectionCard({
 
         {/* Detail Angka Terpilih */}
         {activeEntry && (
-          <div className="mt-4 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+          <div className="mt-4 rounded-xl border border-white/15 bg-[#0F172A]/90 p-4 backdrop-blur-md">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h4 className="text-sm font-semibold text-[#0F172A]">
+                <h4 className="text-sm font-semibold text-white">
                   Riwayat Angka{' '}
-                  <span className="font-mono text-[#0F766E]">
+                  <span className="font-mono text-cyan-300">
                     {activeEntry.number}
                   </span>{' '}
                   — Bos {result.bos.name} ({month.monthLabel})
                 </h4>
-                <p className="mt-0.5 text-xs text-[#475569] tabular-nums">
+                <p className="mt-0.5 text-xs text-slate-300 tabular-nums">
                   Jatah awal: <strong>{activeEntry.quotaStart}</strong>
                   {activeEntry.borrowedFromPrev > 0 &&
                     ` (terpotong ${activeEntry.borrowedFromPrev} pinjaman bulan lalu)`}{' '}
@@ -310,36 +310,36 @@ function BosSectionCard({
                 type="button"
                 onClick={() => setSelectedNumber(null)}
                 aria-label="Tutup detail"
-                className="rounded-md p-1 text-[#64748B] hover:bg-white hover:text-[#0F172A] cursor-pointer"
+                className="rounded-md border border-white/15 p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {activeEntry.hits.length === 0 ? (
-              <p className="mt-2.5 text-xs text-[#64748B]">
+              <p className="mt-2.5 text-xs text-slate-400">
                 Belum pernah keluar pada {month.monthLabel}.
               </p>
             ) : (
-              <div className="mt-3 overflow-x-auto rounded-md border border-[#E2E8F0] bg-white">
+              <div className="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-[#080F1E]">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]">
+                    <tr className="border-b border-white/10 bg-white/[0.04] text-slate-200">
                       <th className="px-3.5 py-2 font-semibold">Tanggal</th>
                       <th className="px-3.5 py-2 font-semibold">Hasil Lengkap</th>
                       <th className="px-3.5 py-2 font-semibold">Posisi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {activeEntry.hits.map((hit, idx) => (
                       <tr key={`${hit.date}-${hit.position}-${idx}`}>
-                        <td className="px-3.5 py-2 font-mono tabular-nums text-[#334155]">
+                        <td className="px-3.5 py-2 font-mono tabular-nums text-slate-300">
                           {hit.date}
                         </td>
-                        <td className="px-3.5 py-2 font-mono font-semibold tabular-nums text-[#0F172A]">
+                        <td className="px-3.5 py-2 font-mono font-semibold tabular-nums text-white">
                           {hit.fullResult}
                         </td>
-                        <td className="px-3.5 py-2 text-[#475569]">
+                        <td className="px-3.5 py-2 text-slate-300">
                           2 angka {hit.position.toLowerCase()}
                         </td>
                       </tr>
@@ -393,12 +393,12 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
       {/* Header & Filter Global */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl [text-wrap:balance]">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
             Gaskan
           </h1>
-          <p className="mt-1 text-xs text-[#475569]">
+          <p className="mt-1 text-xs text-slate-400">
             Data terpisah untuk masing-masing Bos (HK Pools, HK Lotto, SDY) · Awal bulan jatah 2 per angka 00–99 · Terakhir diperbarui{' '}
-            <span className="font-mono tabular-nums text-[#0F172A]">
+            <span className="font-mono tabular-nums text-slate-200">
               {payload.last_updated}
             </span>
           </p>
@@ -408,7 +408,7 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
           <div
             role="tablist"
             aria-label="Filter Bos"
-            className="flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white p-1"
+            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.05] p-1 backdrop-blur-md"
           >
             {(
               [
@@ -428,8 +428,8 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
                   onClick={() => setBosFilter(item.id)}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#0F766E] text-white'
-                      : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                      ? 'border border-cyan-400/50 bg-cyan-500/25 text-white'
+                      : 'text-slate-300 hover:bg-white/[0.08] hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -443,7 +443,7 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
               aria-label="Pilih bulan"
               value={activeMonthKey}
               onChange={(e) => setSelectedMonthKey(e.target.value)}
-              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 cursor-pointer"
+              className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-2 text-xs font-medium text-slate-100 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 cursor-pointer"
             >
               {availableMonths.map((m) => (
                 <option key={m.monthKey} value={m.monthKey}>
@@ -456,8 +456,8 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
       </div>
 
       {/* Legenda Warna Kontras Tinggi + Filter Sorotan */}
-      <div className="flex flex-col gap-3 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#0F172A]">
+      <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-5 py-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-100">
           <span className="inline-flex items-center gap-2">
             <span className="h-4 w-4 rounded border-2 border-[#94A3B8] bg-white" aria-hidden="true" />
             Putih: Belum keluar (sisa penuh)
@@ -492,8 +492,8 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
               onClick={() => setGridFilter(f.id)}
               className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 gridFilter === f.id
-                  ? 'bg-[#0F172A] text-white'
-                  : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                  ? 'border border-cyan-400/50 bg-cyan-500/25 text-white'
+                  : 'text-slate-300 hover:bg-white/[0.08] hover:text-white'
               }`}
             >
               {f.label}
@@ -512,9 +512,9 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
             return (
               <section
                 key={result.bos.id}
-                className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center"
+                className="rounded-xl border border-white/10 bg-white/[0.05] p-8 text-center backdrop-blur-md"
               >
-                <p className="text-sm font-medium text-[#0F172A]">
+                <p className="text-sm font-medium text-white">
                   Belum ada data untuk Bos {result.bos.name}
                 </p>
               </section>
