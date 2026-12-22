@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   Database,
   Grid2x2,
@@ -11,6 +12,7 @@ import { DataPanel } from './components/DataPanel';
 import { GaskanView } from './components/GaskanView';
 import { PredixView } from './components/PredixView';
 import { AlurLogikaView } from './components/AlurLogikaView';
+import { ErekErekView } from './components/ErekErekView';
 import { AndroidAppView } from './components/AndroidAppView';
 import { RepoFilesView } from './components/RepoFilesView';
 import { ArchitectureView } from './components/ArchitectureView';
@@ -38,6 +40,7 @@ const NAV_ITEMS: Array<{
   { id: 'gaskan', label: 'Gaskan', mobileLabel: 'Gaskan', icon: Grid2x2 },
   { id: 'predix', label: 'Predix', mobileLabel: 'Predix', icon: Layers },
   { id: 'alur-logika', label: 'Alur Logika', mobileLabel: 'Alur', icon: BookOpen },
+  { id: 'erek-erek', label: 'Erek-Erek', mobileLabel: 'Erek', icon: BookMarked },
 ];
 
 interface ToastState {
@@ -295,6 +298,8 @@ export default function App() {
 
         {activeNav === 'alur-logika' && <AlurLogikaView />}
 
+        {activeNav === 'erek-erek' && <ErekErekView />}
+
         {activeNav === 'android' && (
           <AndroidAppView
             onDownloadZip={handleDownloadZip}
@@ -332,20 +337,27 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('alur-logika')}
-              className="text-cyan-300 hover:underline cursor-pointer"
+              className="text-slate-300 hover:text-cyan-300 hover:underline cursor-pointer"
             >
               Alur Logika
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('erek-erek')}
+              className="text-cyan-300 hover:underline cursor-pointer"
+            >
+              Erek-Erek
             </button>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Bottom Navigation Bar (4 clean tabs) */}
+      {/* Mobile Bottom Navigation Bar (5 clean tabs) */}
       <nav
         aria-label="Navigasi bawah"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0B1220]/95 backdrop-blur-md pb-safe md:hidden"
       >
-        <div className="grid h-14 grid-cols-4">
+        <div className="grid h-14 grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeNav === item.id;

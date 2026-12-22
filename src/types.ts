@@ -23,6 +23,7 @@ export type NavSection =
   | 'gaskan'
   | 'predix'
   | 'alur-logika'
+  | 'erek-erek'
   | 'android'
   | 'files'
   | 'guide'
