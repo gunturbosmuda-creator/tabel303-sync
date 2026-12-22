@@ -292,10 +292,10 @@ export function ErekErekView() {
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
               <div>
                 <p className="font-semibold">
-                  Angka <span className="font-mono">{searchState.query}</span> belum tersedia di data saat ini.
+                  Angka <span className="font-mono">{searchState.query}</span> tidak ditemukan.
                 </p>
                 <p className="mt-1 text-xs text-rose-200/80">
-                  Data 73–74 dan 84–99 terpotong saat dikirim sebelumnya, jadi belum masuk ke berkas data.
+                  Masukkan angka 2 digit antara 00 sampai 99 lalu tekan Enter.
                 </p>
               </div>
             </div>

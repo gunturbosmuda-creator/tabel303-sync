@@ -1,6 +1,4 @@
-// Data Erek-Erek (00–99) dari input pengguna.
-// Catatan: Pada pesan sebelumnya, entri 72 (sebagian), 73–74, dan 83 (sebagian)–99 terpotong.
-// Tambahkan sisanya ke EREK_EREK_DATA_PART_3 / EREK_EREK_DATA_PART_4 bila sudah tersedia.
+// Data Erek-Erek Lengkap (00–99) — 100 entri gabungan Gelombang 1–4.
 
 export const EREK_EREK_DATA_PART_1 = [
   {
@@ -762,9 +760,29 @@ export const EREK_EREK_DATA_PART_3 = [
     buku_mimpi:
       'Dewa Langit – Ikan Dorang – Tanam Kelapa – Sepak Kenci – Keran Air – Arloji – Tugu – Batara Guru – Kambing – Cewek',
     angka_pelarian: '42 ( Kambing – Wanita )',
-    erek_erek: '',
-    kode_alam: '',
-    gaya_baru: '',
+    erek_erek: 'Tukang Parkir = (81 – 72 ) – Candi = (64 – 172 )',
+    kode_alam: 'Pedagang Kain LAgi Marah – Pohon Roda – Zebra – Bencong',
+    gaya_baru: '22 ( Zebra – Banci )',
+  },
+  {
+    angka: '73',
+    terkait: ['80', '34', '31', '84'],
+    buku_mimpi:
+      'Tuan Tanah – Semut – Bolpoin – Sempritan – Anting-Anting – Kemoceng – Bintang – Dursasana – Burung Merak – Dewi Kawan Iama',
+    angka_pelarian: '60 ( Burung Merak – Kawan Iama )',
+    erek_erek: 'Pandai Besi = (102 – 73 ) – Kartu AS = (126 – 173 )',
+    kode_alam: 'Memijak Kotoran Manusia – Pohon Waru – Ikan Sampan – Dewa Laut',
+    gaya_baru: '98 ( Ikan Sampan – Dewa Laut )',
+  },
+  {
+    angka: '74',
+    terkait: ['57', '16', '24', '66'],
+    buku_mimpi:
+      'Bajak Laut – Pinguin – Burung Kenari – Ketapel – Gentong – Radio – Kamera – Indrajit – Kelabang – Kelenteng',
+    angka_pelarian: '63 ( Kelabang – Kelenteng )',
+    erek_erek: 'Waria = (01 – 74 ) – Lukisan = (27 – 174 )',
+    kode_alam: 'Kencan Di bawah Pohon – Pohon Juar – Ikan Tenggiri – Putri Kipas',
+    gaya_baru: '97 ( Ikan Tenggiri – Putri Kipas )',
   },
 ];
 
@@ -855,11 +873,171 @@ export const EREK_EREK_DATA_PART_4 = [
     angka: '83',
     terkait: ['59', '36', '26', '86'],
     buku_mimpi:
-      'Ibu Suri – Ikan Layur – Sayur Buncis – Mainan Dadu – Pipa – Kumis – Berkasihan – Dewi Kunti – Burung',
-    angka_pelarian: '',
-    erek_erek: '',
-    kode_alam: '',
-    gaya_baru: '',
+      'Ibu Suri – Ikan Layur – Sayur Buncis – Mainan Dadu – Pipa – Kumis – Berkasihan – Dewi Kunti – Burung Gereja',
+    angka_pelarian: '78 ( Burung Gereja – Jurus Sakti )',
+    erek_erek: 'Juru Masak = (37 – 83 ) – Jantung = (200 – 183 )',
+    kode_alam: 'Anak kembar – Pohon Gelugur – Keledai – Panglima',
+    gaya_baru: '69 ( Keledai – Panglima )',
+  },
+  {
+    angka: '84',
+    terkait: ['86', '23', '39', '73'],
+    buku_mimpi:
+      'Buddha – Burung Kalkun – Bibir – Koprol – Kacang – Berkunjung – Kol – Bagaspati – Kumbang – Pendekar Wanita',
+    angka_pelarian: '39 ( Kumbang – Pendekar Wanita )',
+    erek_erek: 'Kepala Kantor = (61 – 84 ) – Kuku Jari = (195 – 184 )',
+    kode_alam: 'Atap Rumah dilempar Batu – Pinang – Cendrawasih – Putri Raja',
+    gaya_baru: '76 ( Cendrawasih – Putri Raja )',
+  },
+  {
+    angka: '85',
+    terkait: ['75', '25', '42', '52'],
+    buku_mimpi:
+      'Penyihir – Jangkrik – Rotan – Latihan Hansip – Bunga Teratai – Pintu – Naik Kapal – Sarpa Kenaka – Babi – Pelayan',
+    angka_pelarian: '56 ( Babi – Pelayan )',
+    erek_erek: 'Penterjemah = (41 – 85 ) – Janggut = (195 – 184 )',
+    kode_alam: 'Orang Mati dan Hanyut di Sungai – Rotan – Babi – Pelayan',
+    gaya_baru: '06 ( Babi – Pelayan )',
+  },
+  {
+    angka: '86',
+    terkait: ['84', '33', '37', '83'],
+    buku_mimpi:
+      'Pencabut Nyawa – Ikan Sampan – Dapat Lencana – Gerak Badan – Salak – Rokok – Mentimun – Yamadipati – Buaya – Perjaka Tua',
+    angka_pelarian: '92 ( Buaya – Perjaka Tua )',
+    erek_erek: 'Nakhoda = (07 – 86 ) – Piring Pecah = (194 – 186 )',
+    kode_alam: 'Ayam kokok Jam 12 Malam – Pohon Jahe – Binatang Bajing – Kepala Desa',
+    gaya_baru: '37 ( Bajing – Kepala Desa )',
+  },
+  {
+    angka: '87',
+    terkait: ['88', '09', '33', '59'],
+    buku_mimpi:
+      'Orang Gila – Burung Betet – Bengkuang – Kerja Bakti – Botol – WC atau Toilet – Naik Pesawat – Burisrawa – Gajah – Penjaga Pintu',
+    angka_pelarian: '94 ( Gajah – Penjaga Pintu )',
+    erek_erek: 'Rambu = (41 – 87 ) – Duda = (198 – 187 )',
+    kode_alam: 'Pakai Kacamata Hitam – Kantil – Domba – Dewi Naga',
+    gaya_baru: '36 ( Domba – Dewi Naga )',
+  },
+  {
+    angka: '88',
+    terkait: ['87', '17', '34', '67'],
+    buku_mimpi:
+      'Dewi Naga – Domba – Bawang – Balap Karung – Jeruk manis – Piring – Meluku – Wilutama – Harimau – Tukang Tenung',
+    angka_pelarian: '51 ( Harimau – Tukang Tenung )',
+    erek_erek: 'irektris = (105 – 86 ) – Helikopter = (193 – 188 )',
+    kode_alam: 'Rayakan Ulang Tahun ke-17 – pohon Teh – Ayam – Pemotong Kayu',
+    gaya_baru: '04 ( Ayam – Pemotong Kayu )',
+  },
+  {
+    angka: '89',
+    terkait: ['94', '05', '67', '55'],
+    buku_mimpi:
+      'Sedang Mabuk dan Pemabuk – Ikan Bendera – Lampu Merah – Tambal Ban – Jeruk Keprok – Ciuman – Ember – Boma Nara – Tawon – Sakit Kudis',
+    angka_pelarian: '61 ( Tawon – Sakit Kudis )',
+    erek_erek: 'Pengeboran = (07 – 89 ) – Batu Kelapa = (197 – 189 )',
+    kode_alam: 'Mobil Roda Empat Terbalik – Pohon Kemenyan – Ikan Duri – Penjual Silat',
+    gaya_baru: '62 ( Ikan Duri – Penjual Silat )',
+  },
+  {
+    angka: '90',
+    terkait: ['93', '26', '68', '76'],
+    buku_mimpi:
+      'rang Tahanan – Trenggiling – Ke Pasar – Simpang Jalan – Sawah – Berjudi – Pil – Shinta – Kelinci – Dewi Bulan',
+    angka_pelarian: '12 ( Kelinci – Dewi Bulan )',
+    erek_erek: 'Pemburu = (149 – 90 ) – Sate Kerang = (192 – 190 )',
+    kode_alam: 'Wanita Botak – Gandum – Penyu – Walikota',
+    gaya_baru: '43 ( Penyu – Walikota )',
+  },
+  {
+    angka: '91',
+    terkait: ['99', '06', '66', '56'],
+    buku_mimpi:
+      'Siluman Air – Serigala – Tanam Padi – Ambulan – Bambu – Toples – Toko Samsu – Witaksini – Serigala – Siluman Air',
+    angka_pelarian: '23 ( Srigala – Siluman Air )',
+    erek_erek: 'Hindu = (21 – 91 ) – Pinggul = (196 – 191 )',
+    kode_alam: 'Anak Kecil Pegang Kotoran – Pohon Damar – Merak – Kawan Iama',
+    gaya_baru: '61 ( Burung Merak – Dewi Kawan Iama )',
+  },
+  {
+    angka: '92',
+    terkait: ['95', '47', '62', '97'],
+    buku_mimpi:
+      'Pendekar Besi – Ikan Tenggiri – Kain – Garis Finish – Alpukat – Sarung – Sabun – Siti Sundari – Buaya – Perjaka Tua',
+    angka_pelarian: '86 ( Buaya – Perjaka Tua )',
+    erek_erek: 'Anak Haram = (15 – 92 ) – Rambut = (191 – 192 )',
+    kode_alam: 'Main Catur Sendiri – Jambu Bol – Kakak Tua – Anak Raja',
+    gaya_baru: '67 ( Burung Kakak Tua – Putra Raja )',
+  },
+  {
+    angka: '93',
+    terkait: ['90', '21', '61', '71'],
+    buku_mimpi:
+      'Penjilat – Babi Hutan – Sampan Perahu – Larangan – Kaos Kaki – Buah Jengkol – Pondok – Durna – Beruang – Orang Eskimo',
+    angka_pelarian: '22 ( Beruang – Orang Eskimo )',
+    erek_erek: 'Pendeta = (135 – 93 ) – Janur = (195 – 193 )',
+    kode_alam: 'Pengusaha Sudah Bangkrut – Pohon Gayong – Babi Hutan – Dewi Kawan Iama',
+    gaya_baru: '30 ( Babi Hutan – Kawan Iama )',
+  },
+  {
+    angka: '94',
+    terkait: ['89', '31', '36', '81'],
+    buku_mimpi:
+      'Kawan Kong – Kakap – Tidur – Pemandian – Pohon jambu – Jahit Baju – Pena – Prabu Salya – Gajah – Penjaga Pintu',
+    angka_pelarian: '87 ( Gajah – Penjaga Pintu )',
+    erek_erek: 'Zato Ichi = (165 – 94 ) – Rambut = (190 – 194 )',
+    kode_alam: 'Mobil Masuk Dalam Jurang – Gandung – Ikan Kakap',
+    gaya_baru: '63 ( Kakap )',
+  },
+  {
+    angka: '95',
+    terkait: ['92', '01', '65', '51'],
+    buku_mimpi:
+      'Petani – Burung Perkutut – Pisau Cukur – Jalan Raya – Ceret Listrik – Tanam Padi – Kunci – Irawan – Burung Pipit – Perampok',
+    angka_pelarian: '01 ( Perkutut – Gerombolan Perampok )',
+    erek_erek: 'Motor Cross = (54 – 95 ) – Kare Ayam = (194 – 195 )',
+    kode_alam: 'Mati Mendadak – Anggrek – Ikan Layur – Ibu Suri',
+    gaya_baru: '42 ( Ikan Layur – Ibu Suri )',
+  },
+  {
+    angka: '96',
+    terkait: ['98', '14', '63', '64'],
+    buku_mimpi:
+      'Prajurit – Ikan Nus – Selimut – Laut – Mangga – Minyak Angin – Ayam Betina – Citrayuda – Ikan Hiu – Raja Setan',
+    angka_pelarian: '55 ( Ikan Hiu – Raja Setan )',
+    erek_erek: 'Pramu Wisma = (34 – 96 ) – Tahi Lalat = (159 – 196 )',
+    kode_alam: 'Membunuh Ayah – Pala – Kalajengking – Kekasih',
+    gaya_baru: '48 ( Kalajengking – Kekasih )',
+  },
+  {
+    angka: '97',
+    terkait: ['00', '42', '11', '92'],
+    buku_mimpi:
+      'Raksasa – Tokek – Ambil Kelapa – Kali Brankas – Sirsak – Lemari Es – Tuli – Prahasta – Rusa – Orang Buta',
+    angka_pelarian: '80 ( Rusa – Orang Buta )',
+    erek_erek: 'Tukang Urut = (86 – 97 ) – Shampo = (193 – 197 )',
+    kode_alam: 'Bayi Kembar Tiga – Pohon Sampinur – Jalak – Hidung Belang',
+    gaya_baru: '74 ( Burung Jalak – Hidung Belang )',
+  },
+  {
+    angka: '98',
+    terkait: ['96', '50', '69', '00'],
+    buku_mimpi:
+      'Ronda Malam – Tongkol – Kupas Kelapa – Kecelakaan – Lengkeng – Televisi – Ubi Obat – Dewi Trijata – Kucing – Pendeta',
+    angka_pelarian: '25 ( Kucing – Pendeta )',
+    erek_erek: 'Pedagang = (146 – 96 ) – Jambang = (188 – 198 )',
+    kode_alam: 'Pohon Tumbang Menghalangi Jalan – Pohon Resak – Gelatik – Penolong',
+    gaya_baru: '73 ( Burung Gelatik – Penolong )',
+  },
+  {
+    angka: '99',
+    terkait: ['91', '30', '60', '80'],
+    buku_mimpi:
+      'Kegatelan atau Hidung Belang – Burung Jalak – Sawo – Kodak – Meja Belajar – bayi – Meneun – Arjuna – Belibis – Lelaki',
+    angka_pelarian: '31 ( Belibis – Lelaki )',
+    erek_erek: 'Gelandangan = (132 – 99 ) – Sangkur = (192 – 199 )',
+    kode_alam: 'Telor di semak – Pohon Meranti – Ular – Ahli Nujum',
+    gaya_baru: '01 ( Ular – Ahli Nujum )',
   },
 ];
 
