@@ -5,7 +5,7 @@ export function ArchitectureView() {
     {
       index: '01',
       title: 'Pemicu Terjadwal',
-      detail: 'GitHub Actions cron "2,32 17-21 * * *" & "2,30 22 * * *" (00.00–05.30 WIB) atau manual workflow_dispatch.',
+      detail: 'GitHub Actions otomatis per jam rilis: SDY 13.50 WIB, SGP 17.05–18.25 WIB (kec. Sel & Jum), dan HK 22.55–00.10 WIB.',
       meta: 'ubuntu-latest · Python 3.11',
     },
     {
@@ -39,7 +39,7 @@ export function ArchitectureView() {
       layer: 'Repository GitHub (results.json & results.csv)',
       role: 'Penyimpanan utama persisten',
       persistence: 'Permanen + riwayat commit Git lengkap',
-      schedule: 'Diperbarui otomatis setiap 00.00–05.30 WIB',
+      schedule: 'SDY 13.50 · SGP 17.05–17.45 · HK 23.00 WIB',
       cost: 'Gratis (Public / Private repo)',
     },
     {
@@ -88,7 +88,7 @@ export function ArchitectureView() {
             Solusi Terdekat yang Diterapkan
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">
-            Seluruh tugas penarikan data terjadwal dipindahkan ke <strong className="font-semibold text-[#0F172A]">GitHub Actions</strong> (<code className="font-mono text-xs text-[#0F172A]">00.00–05.30 WIB</code>, tetap jalan meski laptop/HP mati). Hasil scraping di-deduplikasi berdasarkan tanggal lalu di-commit otomatis ke <code className="font-mono text-xs text-[#0F172A]">data/results.json</code> dan <code className="font-mono text-xs text-[#0F172A]">data/results.csv</code>.
+            Seluruh tugas penarikan data terjadwal dipindahkan ke <strong className="font-semibold text-[#0F172A]">GitHub Actions</strong> (<code className="font-mono text-xs text-[#0F172A]">SDY 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</code>, tetap jalan meski laptop/HP mati). Hasil scraping di-deduplikasi berdasarkan tanggal lalu di-commit otomatis ke <code className="font-mono text-xs text-[#0F172A]">data/results.json</code> dan <code className="font-mono text-xs text-[#0F172A]">data/results.csv</code>.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-[#475569]">
             Panel AI Studio ini kemudian membaca arsip GitHub tersebut (mendukung repo Public maupun Private lewat Token read-only) dan menyimpan salinan cache lokal agar langsung terbuka cepat saat dikunjungi kembali.
@@ -99,7 +99,7 @@ export function ArchitectureView() {
       {/* Pipeline Flow */}
       <section className="rounded-xl border border-[#E2E8F0] bg-white p-6">
         <h2 className="text-base font-semibold text-[#0F172A]">
-          Alur Eksekusi Cloud (00.00–05.30 WIB)
+          Alur Eksekusi Cloud (SDY · SGP · HK)
         </h2>
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-5">
           {steps.map((step, idx) => (

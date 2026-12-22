@@ -31,7 +31,7 @@ const SETUP_STEPS = [
     id: 'test',
     title: '04. Uji jalankan manual melalui workflow_dispatch',
     detail:
-      'Buka tab Actions → pilih "Bot Tabel303 Otomatis (00.00 - 05.30 WIB)" → Run workflow. Biarkan use_playwright = false dulu; ubah ke true hanya jika log menunjukkan blokir HTTP 403 atau challenge Cloudflare.',
+      'Buka tab Actions → pilih "Bot Tabel303 Otomatis (SDY · SGP · HK)" → Run workflow. Biarkan use_playwright = false dulu; ubah ke true hanya jika log menunjukkan blokir HTTP 403 atau challenge Cloudflare.',
   },
   {
     id: 'connect',
@@ -103,7 +103,7 @@ export function SetupGuideView({ onNotify }: SetupGuideViewProps) {
             Panduan Setup & Checklist
           </h1>
           <p className="mt-1.5 text-sm text-[#475569]">
-            Ikuti urutan ini untuk mengaktifkan jadwal cloud otomatis 00.00–05.30 WIB di GitHub Actions (laptop mati tetap berjalan).
+            Ikuti urutan ini untuk mengaktifkan jadwal cloud otomatis SDY, SGP, dan HK di GitHub Actions (laptop mati tetap berjalan).
           </p>
         </div>
         <div className="text-xs font-medium text-[#0F766E] tabular-nums">

@@ -273,8 +273,13 @@ export async function fetchResultsFromUrl(
       );
     }
     if (response.status === 404) {
+      if (!token?.trim() && inputUrl.includes('raw.githubusercontent.com')) {
+        throw new Error(
+          'Akses repo Private memerlukan Token (GitHub mengembalikan HTTP 404 tanpa token untuk repo Private). Klik tombol "Token Private" lalu masukkan Fine-grained Token dengan izin Contents: Read-only.'
+        );
+      }
       throw new Error(
-        'File tidak ditemukan (HTTP 404). Periksa kembali URL raw GitHub atau nama branch/path data/results.json.'
+        'File tidak ditemukan (HTTP 404). Periksa kembali URL raw GitHub, branch, path data/results.json, atau pastikan Token memiliki izin Contents: Read-only pada repo tersebut.'
       );
     }
     throw new Error(`Gagal memuat data dari URL (HTTP ${response.status}).`);

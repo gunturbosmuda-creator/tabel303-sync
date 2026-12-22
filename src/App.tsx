@@ -19,7 +19,11 @@ import { ArchitectureView } from './components/ArchitectureView';
 import { SetupGuideView } from './components/SetupGuideView';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import type { DataSourceOrigin, NavSection, ResultsPayload } from './types';
-import { downloadRepoZip, validateResultsPayload } from './utils/dataUtils';
+import {
+  downloadRepoZip,
+  fetchResultsFromUrl,
+  validateResultsPayload,
+} from './utils/dataUtils';
 
 const CACHE_DATA_KEY = 'tabel303_cached_results_v1';
 const CACHE_ORIGIN_KEY = 'tabel303_cached_origin_v1';
@@ -105,6 +109,32 @@ export default function App() {
     const timer = window.setTimeout(() => setToast(null), 3200);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  // Sinkronisasi otomatis data terbaru dari repository GitHub Public saat aplikasi dibuka
+  useEffect(() => {
+    let cancelled = false;
+    if (!savedUrl || typeof navigator !== 'undefined' && !navigator.onLine) {
+      return;
+    }
+    fetchResultsFromUrl(savedUrl, savedToken)
+      .then((fresh) => {
+        if (cancelled) return;
+        setPayload(fresh);
+        setSourceOrigin('github');
+        try {
+          localStorage.setItem(CACHE_DATA_KEY, JSON.stringify(fresh));
+          localStorage.setItem(CACHE_ORIGIN_KEY, 'github');
+        } catch {
+          // Abaikan
+        }
+      })
+      .catch(() => {
+        // Tetap tampilkan cache / snapshot lokal bila sedang offline atau diblokir sementara
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [savedUrl, savedToken]);
 
   function notify(message: string, tone: 'info' | 'error' = 'info') {
     setToast({ message, tone });
@@ -312,7 +342,7 @@ export default function App() {
       <footer className="hidden md:block border-t border-[#CBD5E1] bg-white">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 py-4 text-xs text-[#64748B] lg:px-8">
           <span>
-            Tabel303 Sync · Waktu Asia/Jakarta (WIB) · Jadwal Cloud 00.00–05.30 WIB
+            Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY 13.50 · SGP 17.05 · HK 23.00 WIB
           </span>
           <div className="flex items-center gap-5">
             <button

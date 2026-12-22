@@ -32,7 +32,7 @@ export const REPO_FILES: RepoFile[] = [
     path: '.github/workflows/run-bot.yml',
     fileName: 'run-bot.yml',
     description:
-      'Workflow GitHub Actions terjadwal otomatis di cloud pukul 00.00–05.30 WIB (17.02–22.30 UTC, laptop mati tetap jalan), mendukung manual trigger workflow_dispatch, instalasi Playwright kondisional, dan commit otomatis bila ada perubahan data.',
+      'Workflow GitHub Actions otomatis per jam rilis: SDY 13.50–15.05 WIB (harian), SGP 17.05–18.25 WIB (Sen/Rab/Kam/Sab/Min), dan HK 22.55–00.10 WIB (harian), lengkap dengan commit otomatis bila ada perubahan data.',
     language: 'yaml',
     content: workflowYml,
   },

@@ -21,6 +21,7 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
+          lang: 'id',
           name: 'Tabel303 Sync',
           short_name: 'Tabel303',
           description:

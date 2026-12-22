@@ -257,7 +257,7 @@ export function DataPanel({
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
             <span aria-hidden="true">·</span>
-            <span>Jadwal cloud otomatis 00.00–05.30 WIB (laptop mati tetap jalan)</span>
+            <span>Jadwal cloud: SDY 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
           </div>
         </div>
         <div className="flex items-center gap-2">

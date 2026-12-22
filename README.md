@@ -1,6 +1,6 @@
 # Bot Otomatis Tabel303 (GitHub Actions + Panel AI Studio)
 
-Paket otomasi lengkap untuk menarik seluruh tabel hasil angka dari `https://tabel303.com/` secara terjadwal di server cloud GitHub setiap ~30 menit pada pukul **00.00–05.30 WIB** (`17:02–22:30 UTC`), tetap berjalan meski laptop/HP mati, menyimpan riwayat terstruktur ke `data/results.json` dan `data/results.csv`, serta opsional menyinkronkan ke **Google Sheets**.
+Paket otomasi lengkap untuk menarik seluruh tabel hasil angka dari `https://tabel303.com/` secara terjadwal di server cloud GitHub mengikuti jam rilis masing-masing pasaran (**SDY** harian ~13.50 WIB, **SGP** Sen/Rab/Kam/Sab/Min ~17.05–17.45 WIB, dan **HK Pools & Lotto** harian ~23.00 WIB), tetap berjalan meski laptop/HP mati, menyimpan riwayat terstruktur ke `data/results.json` dan `data/results.csv`, serta opsional menyinkronkan ke **Google Sheets**.
 
 ## Struktur Repository
 
@@ -8,7 +8,7 @@ Paket otomasi lengkap untuk menarik seluruh tabel hasil angka dari `https://tabe
 .
 ├── .github/
 │   └── workflows/
-│       └── run-bot.yml         # Jadwal cloud otomatis 00.00–05.30 WIB & manual dispatch
+│       └── run-bot.yml         # Jadwal cloud otomatis SDY, SGP & HK + manual dispatch
 ├── data/
 │   ├── .gitkeep                # Menjaga direktori data tetap terdeteksi Git
 │   ├── results.json            # Arsip utama terstruktur (dibaca panel AI Studio)
@@ -22,7 +22,7 @@ Paket otomasi lengkap untuk menarik seluruh tabel hasil angka dari `https://tabe
 ## Batasan Penyimpanan AI Studio & Solusi Arsitektur
 
 Panel **Google AI Studio Build** berjalan di browser/sandbox yang bersifat *stateless* (tidak memiliki cron job 24/7 dan `localStorage` hanya tersimpan lokal pada browser pengguna). Solusi terdekat dan paling stabil:
-1. **GitHub Actions** menjalankan `scraper.py` di cloud setiap ~30 menit dari pukul **00.00–05.30 WIB** (`cron: "2,32 17-21 * * *"` dan `cron: "2,30 22 * * *"`).
+1. **GitHub Actions** menjalankan `scraper.py` di cloud otomatis mengikuti jam rilis **SDY** (`13.50–15.05 WIB`, setiap hari), **SGP** (`17.05–18.25 WIB`, Sen/Rab/Kam/Sab/Min — tutup Sel & Jum), dan **HK Pools & Lotto** (`22.55–00.10 WIB`, setiap hari).
 2. Data hasil deduplikasi disimpan otomatis ke **repository GitHub** (`data/results.json` & `data/results.csv`) dengan `git commit` & `git push` hanya saat ada perubahan data.
 3. Opsional, aktifkan **Google Sheets** melalui GitHub Secrets (`SPREADSHEET_ID` & `GOOGLE_SERVICE_ACCOUNT_JSON`).
 4. **Panel AI Studio** membaca `data/results.json` secara langsung via URL Raw GitHub / GitHub API Token (untuk repo Private), unggah file, atau tempel manual.

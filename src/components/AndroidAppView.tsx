@@ -15,19 +15,25 @@ interface AndroidAppViewProps {
   onNotify: (message: string, tone?: 'info' | 'error') => void;
 }
 
-const SCHEDULE_WINDOWS = [
-  '00:02 WIB',
-  '00:32 WIB',
-  '01:02 WIB',
-  '01:32 WIB',
-  '02:02 WIB',
-  '02:32 WIB',
-  '03:02 WIB',
-  '03:32 WIB',
-  '04:02 WIB',
-  '04:32 WIB',
-  '05:02 WIB',
-  '05:30 WIB',
+const DRAW_SCHEDULES = [
+  {
+    bos: 'Bos SDY',
+    days: 'Setiap hari',
+    window: '13.50 – 15.05 WIB',
+    runs: '13:50 · 14:05 · 14:20 · 14:40 · 15:05',
+  },
+  {
+    bos: 'Bos SGP',
+    days: 'Sen, Rab, Kam, Sab, Min (tutup Sel & Jum)',
+    window: '17.05 – 18.25 WIB',
+    runs: '17:05 · 17:20 · 17:35 · 17:47 · 18:05 · 18:25',
+  },
+  {
+    bos: 'Bos HK (Pools & Lotto)',
+    days: 'Setiap hari',
+    window: '22.55 – 00.10 WIB',
+    runs: '22:55 · 23:05 · 23:18 · 23:32 · 23:48 · 00:10',
+  },
 ];
 
 export function AndroidAppView({
@@ -65,7 +71,7 @@ export function AndroidAppView({
           Aplikasi Android & Jadwal Cloud
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#475569]">
-          Pasang panel ini ke layar utama HP Android agar terasa seperti aplikasi asli, sekaligus memastikan bot tetap menarik data pukul 00.00–05.30 WIB meski laptop Anda mati.
+          Pasang panel ini ke layar utama HP Android agar terasa seperti aplikasi asli, sekaligus memastikan bot tetap menarik data otomatis sesuai jam rilis SDY, SGP, dan HK meski laptop Anda mati.
         </p>
       </div>
 
@@ -204,14 +210,14 @@ export function AndroidAppView({
             <div className="flex items-center gap-2.5">
               <Cloud className="h-5 w-5 text-[#0F766E] shrink-0" aria-hidden="true" />
               <h2 className="text-base font-bold text-[#0F172A]">
-                Laptop Mati Tetap Menarik Data (00.00 – 05.30 WIB)
+                Laptop Mati Tetap Menarik Data (SDY · SGP · HK)
               </h2>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">
-              File workflow <code className="font-mono text-xs text-[#0F172A]">.github/workflows/run-bot.yml</code> sudah diatur berjalan <strong>sepenuhnya di server cloud GitHub</strong>, bukan di laptop atau HP Anda. Jadi meskipun laptop dimatikan dan HP offline, bot tetap mengambil data setiap ~30 menit sepanjang dini hari (<strong>00.02 – 05.30 WIB</strong>).
+              File workflow <code className="font-mono text-xs text-[#0F172A]">.github/workflows/run-bot.yml</code> berjalan <strong>sepenuhnya di server cloud GitHub</strong> dan otomatis mencoba ulang di setiap jam rilis masing-masing Bos sampai angka resmi masuk.
             </p>
             <p className="mt-2 text-xs text-[#64748B]">
-              Karena <code className="font-mono text-[#0F172A]">scraper.py</code> melakukan deduplikasi berdasarkan tanggal dan melewati commit bila tidak ada angka baru, jadwal 12× ini tidak akan menggandakan data.
+              Karena <code className="font-mono text-[#0F172A]">scraper.py</code> melakukan deduplikasi berdasarkan tanggal dan melewati commit bila tidak ada angka baru, percobaan ulang otomatis tidak menggandakan data.
             </p>
           </div>
           <button
@@ -224,15 +230,33 @@ export function AndroidAppView({
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {SCHEDULE_WINDOWS.map((slot) => (
-            <div
-              key={slot}
-              className="rounded-lg border border-[#D8E1EC] bg-[#F8FAFC] px-3 py-2 text-center font-mono text-xs font-medium text-[#0F172A] tabular-nums"
-            >
-              {slot}
-            </div>
-          ))}
+        <div className="mt-5 overflow-x-auto rounded-lg border border-[#D8E1EC]">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#D8E1EC] bg-[#F8FAFC] text-[#334155]">
+                <th className="px-4 py-2.5 font-semibold">Bos</th>
+                <th className="px-4 py-2.5 font-semibold">Hari Aktif</th>
+                <th className="px-4 py-2.5 font-semibold">Rentang Tarik</th>
+                <th className="px-4 py-2.5 font-semibold">Jam Cek Otomatis (WIB)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0]">
+              {DRAW_SCHEDULES.map((item) => (
+                <tr key={item.bos} className="bg-white even:bg-[#F8FAFC]">
+                  <td className="px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap">
+                    {item.bos}
+                  </td>
+                  <td className="px-4 py-3 text-[#475569]">{item.days}</td>
+                  <td className="px-4 py-3 font-mono font-medium text-[#0F766E] whitespace-nowrap tabular-nums">
+                    {item.window}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[#334155] tabular-nums">
+                    {item.runs}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
