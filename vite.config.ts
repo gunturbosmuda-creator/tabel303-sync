@@ -26,8 +26,8 @@ export default defineConfig(() => {
           short_name: 'Tabel303',
           description:
             'Panel data keluaran harian tabel303.com dan tabel Gaskan (HK Pools, HK Lotto, SDY) yang siap dipasang di Android.',
-          theme_color: '#0F766E',
-          background_color: '#EEF2F6',
+          theme_color: '#080F1E',
+          background_color: '#080F1E',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -54,6 +54,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           runtimeCaching: [
             {
@@ -87,8 +90,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

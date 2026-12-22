@@ -4,8 +4,8 @@ import {
   funnyEngine,
   normalizeFunnySourceKey,
   runFunnyLogic,
-} from '../funnyEngine';
-import type { FunnySourceKey, FunnySourceSnapshot } from '../types';
+} from '../src/engines/funnyEngine';
+import type { FunnySourceKey, FunnySourceSnapshot } from '../src/engines/types';
 
 function makeSnapshot(
   key: FunnySourceKey,
@@ -53,7 +53,7 @@ const fullRes = runFunnyLogic({
   sources: {
     'BOS LOTTO': makeSnapshot('lotto', '11', '37'),
     'hk pools': makeSnapshot('pools', '22', '48'),
-    'bos_sgp': makeSnapshot('sgp', '33', '59'),
+    bos_sgp: makeSnapshot('sgp', '33', '59'),
     sdy: makeSnapshot('sdy', '44', '61'),
     sdy6d: makeSnapshot('sdy_6d', '55', '73'),
     'hk 6d': makeSnapshot('hk_6d', '66', '84'),
@@ -68,7 +68,10 @@ assert.equal(fullRes.usedFallback, false);
 assert.equal(fullRes.effectiveCapAfterStopLoss, 420);
 assert.equal(fullRes.suggestedUnitPerPair, 70);
 assert.match(fullRes.code4D, /^\d{4}$/);
-assert.equal(assertFunnyOutput4D(funnyEngine.formatCopySummary(fullRes, {} as never)), fullRes.code4D);
+assert.equal(
+  assertFunnyOutput4D(funnyEngine.formatCopySummary(fullRes, {} as never)),
+  fullRes.code4D
+);
 
 // Determinism: input identik -> output & seedHash identik
 const fullResRepeat = runFunnyLogic({
@@ -77,7 +80,7 @@ const fullResRepeat = runFunnyLogic({
   sources: {
     'BOS LOTTO': makeSnapshot('lotto', '11', '37'),
     'hk pools': makeSnapshot('pools', '22', '48'),
-    'bos_sgp': makeSnapshot('sgp', '33', '59'),
+    bos_sgp: makeSnapshot('sgp', '33', '59'),
     sdy: makeSnapshot('sdy', '44', '61'),
     sdy6d: makeSnapshot('sdy_6d', '55', '73'),
     'hk 6d': makeSnapshot('hk_6d', '66', '84'),
@@ -125,7 +128,10 @@ assert.ok(!/^(\d)\1{3}$/.test(emptyRes.code4D));
 const sync1 = runFunnyLogic({
   periode: 'Desember 2026',
   syncedAt: '2026-12-22 14:45:00 WIB',
-  sources: { sdy: makeSnapshot('sdy', '09', '27'), lotto: makeSnapshot('lotto', '15', '53') },
+  sources: {
+    sdy: makeSnapshot('sdy', '09', '27'),
+    lotto: makeSnapshot('lotto', '15', '53'),
+  },
   lastResult: null,
   totalUnitCap: 600,
   stopLossPct: 30,
@@ -133,7 +139,10 @@ const sync1 = runFunnyLogic({
 const sync2 = runFunnyLogic({
   periode: 'Desember 2026',
   syncedAt: '2026-12-22 14:46:10 WIB',
-  sources: { sdy: makeSnapshot('sdy', '09', '27'), lotto: makeSnapshot('lotto', '15', '53') },
+  sources: {
+    sdy: makeSnapshot('sdy', '09', '27'),
+    lotto: makeSnapshot('lotto', '15', '53'),
+  },
   lastResult: sync1.code4D,
   totalUnitCap: 600,
   stopLossPct: 30,
