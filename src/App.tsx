@@ -110,29 +110,43 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  // Sinkronisasi otomatis data terbaru dari repository GitHub Public saat aplikasi dibuka
+  // Sinkronisasi otomatis data terbaru dari GitHub saat dibuka & setiap 2 menit saat tab aktif
   useEffect(() => {
     let cancelled = false;
-    if (!savedUrl || typeof navigator !== 'undefined' && !navigator.onLine) {
-      return;
-    }
-    fetchResultsFromUrl(savedUrl, savedToken)
-      .then((fresh) => {
-        if (cancelled) return;
-        setPayload(fresh);
-        setSourceOrigin('github');
-        try {
-          localStorage.setItem(CACHE_DATA_KEY, JSON.stringify(fresh));
-          localStorage.setItem(CACHE_ORIGIN_KEY, 'github');
-        } catch {
-          // Abaikan
-        }
-      })
-      .catch(() => {
-        // Tetap tampilkan cache / snapshot lokal bila sedang offline atau diblokir sementara
-      });
+
+    const pullLatest = () => {
+      if (!savedUrl) return;
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+
+      fetchResultsFromUrl(savedUrl, savedToken)
+        .then((fresh) => {
+          if (cancelled) return;
+          setPayload(fresh);
+          setSourceOrigin('github');
+          try {
+            localStorage.setItem(CACHE_DATA_KEY, JSON.stringify(fresh));
+            localStorage.setItem(CACHE_ORIGIN_KEY, 'github');
+          } catch {
+            // Abaikan
+          }
+        })
+        .catch(() => {
+          // Tetap tampilkan cache / snapshot lokal bila sedang offline atau diblokir sementara
+        });
+    };
+
+    pullLatest();
+    const interval = window.setInterval(pullLatest, 120_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') pullLatest();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
       cancelled = true;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [savedUrl, savedToken]);
 

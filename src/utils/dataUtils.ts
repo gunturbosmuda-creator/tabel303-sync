@@ -231,28 +231,32 @@ function resolveFetchTarget(
   }
 
   const headers: Record<string, string> = {};
-  if (cleanToken) {
-    const rawMatch = cleanUrl.match(
-      /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/
-    );
-    if (rawMatch) {
-      const [, owner, repo, branch, filePath] = rawMatch;
-      return {
-        url: `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`,
-        headers: {
-          Authorization: `Bearer ${cleanToken}`,
-          Accept: 'application/vnd.github.raw+json',
-        },
-      };
-    }
+  const cacheBuster = `_=${Date.now()}`;
+  const rawMatch = cleanUrl.match(
+    /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+?)(?:\?.*)?$/
+  );
 
+  if (rawMatch) {
+    const [, owner, repo, branch, filePath] = rawMatch;
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}&${cacheBuster}`;
+    const apiHeaders: Record<string, string> = {
+      Accept: 'application/vnd.github.raw+json',
+    };
+    if (cleanToken) {
+      apiHeaders.Authorization = `Bearer ${cleanToken}`;
+    }
+    return { url: apiUrl, headers: apiHeaders };
+  }
+
+  if (cleanToken) {
     headers.Authorization = `Bearer ${cleanToken}`;
     if (cleanUrl.includes('api.github.com/repos/')) {
       headers.Accept = 'application/vnd.github.raw+json';
     }
   }
 
-  return { url: cleanUrl, headers };
+  const sep = cleanUrl.includes('?') ? '&' : '?';
+  return { url: `${cleanUrl}${sep}${cacheBuster}`, headers };
 }
 
 export async function fetchResultsFromUrl(
@@ -260,11 +264,25 @@ export async function fetchResultsFromUrl(
   token?: string
 ): Promise<ResultsPayload> {
   const { url, headers } = resolveFetchTarget(inputUrl, token);
-  const response = await fetch(url, {
+  let response = await fetch(url, {
     method: 'GET',
     headers,
     cache: 'no-store',
   });
+
+  // Jika GitHub API publik terkena rate-limit (403/429) tanpa token, fallback ke URL raw dengan cache-buster
+  if (
+    !response.ok &&
+    (response.status === 403 || response.status === 429) &&
+    !token?.trim() &&
+    inputUrl.trim().includes('raw.githubusercontent.com')
+  ) {
+    const rawBase = inputUrl.trim().split('?')[0];
+    response = await fetch(`${rawBase}?_=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+  }
 
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) {
