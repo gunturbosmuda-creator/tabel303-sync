@@ -30,6 +30,79 @@ export interface PredixBosInput {
   partialNotes: string[];
 }
 
+export type FunnySourceKey =
+  | 'lotto'
+  | 'pools'
+  | 'sgp'
+  | 'sdy'
+  | 'sdy_6d'
+  | 'hk_6d';
+
+export type FunnyQuotaStatus = 'putih' | 'biru' | 'merah' | 'kuning';
+
+export interface FunnySourceSnapshot {
+  key: FunnySourceKey;
+  label: string;
+  periodLabel: string;
+  firstDate: string | null;
+  lastDate: string | null;
+  drawCount: number;
+  quotas: Record<string, FunnyQuotaStatus>; // "00" .. "99"
+  counts: {
+    putih: number;
+    biru: number;
+    merah: number;
+    kuning: number;
+  };
+  hotSpots: PredixFrequencyItem[];
+  belum: string[];
+  available: boolean;
+}
+
+export interface FunnySyncState {
+  periode: string;
+  syncedAt: string;
+  sources: Partial<Record<string, FunnySourceSnapshot>>;
+  lastResult?: string | null;
+  totalUnitCap: number;
+  stopLossPct: number;
+}
+
+export interface FunnyCandidateScore {
+  number: string; // "00" .. "99"
+  score: number;
+  hotPenalty: number;
+  quotaDelta: number;
+  lastOverlapPenalty: number;
+}
+
+export interface FunnyLogicResult {
+  /** Kontrak output ketat: tepat 4 digit angka /^\d{4}$/. */
+  code4D: string;
+  /** Alias eksplisit sesuai kebutuhan tampilan / copy guard. */
+  output: string;
+  seedHash: string;
+  periode: string;
+  syncedAt: string;
+  sourcesUsed: FunnySourceKey[];
+  missingSources: FunnySourceKey[];
+  usedFallback: boolean;
+  totalUnitCap: number;
+  stopLossPct: number;
+  effectiveCapAfterStopLoss: number;
+  suggestedUnitPerPair: number;
+  lastResultAvoided: string | null;
+  frontPool: FunnyCandidateScore[];
+  backPool: FunnyCandidateScore[];
+  quotaSummary: {
+    putih: number;
+    biru: number;
+    merah: number;
+    kuning: number;
+  };
+  sourceSnapshots: Partial<Record<FunnySourceKey, FunnySourceSnapshot>>;
+}
+
 export interface PredixDataset {
   sourceLabel: string;
   monthKey: string;
@@ -37,7 +110,9 @@ export interface PredixDataset {
   isManual: boolean;
   hasPartialWarning: boolean;
   lastUpdated: string;
+  syncedAt?: string;
   bos: Record<PredixBosKey, PredixBosInput>;
+  funnySources?: Partial<Record<FunnySourceKey, FunnySourceSnapshot>>;
 }
 
 export type LowestPayoutSpaceMode = '2D' | '4D';
@@ -68,6 +143,8 @@ export interface PredixConfig {
   totalBudgetUnits: number; // default 600 (100 per pasangan bila 6 pasangan)
   stopLossPercent: number; // default 30%
   lowestPayout?: LowestPayoutConfig;
+  lastFunnyResult?: string | null;
+  funnySyncedAt?: string;
 }
 
 export interface PredixSnapshot<TResult = unknown> {
@@ -95,7 +172,7 @@ export interface PredixFormulaStep {
 
 export interface PredixFormulaDoc {
   tagline: string;
-  accent: 'emerald' | 'orange' | 'indigo' | 'cyan';
+  accent: 'emerald' | 'orange' | 'indigo' | 'cyan' | 'amber';
   dataFlow: string;
   steps: PredixFormulaStep[];
   formulas: PredixFormulaItem[];

@@ -47,6 +47,17 @@ function getAccentStyles(accent: PredixFormulaDoc['accent']) {
       iconColor: 'text-cyan-300',
     };
   }
+  if (accent === 'amber') {
+    return {
+      tabActive: 'border-amber-400/60 bg-amber-500/20 text-white',
+      badge: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+      stepNum: 'border-amber-400/45 bg-amber-500/20 text-amber-100',
+      formulaBorder: 'border-amber-400/25',
+      exprText: 'text-amber-200',
+      icon: Layers,
+      iconColor: 'text-amber-300',
+    };
+  }
   return {
     tabActive: 'border-cyan-400/60 bg-cyan-500/20 text-white',
     badge: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',

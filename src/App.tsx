@@ -163,16 +163,21 @@ export default function App() {
     }
   }
 
-  async function handleRefreshFromGitHub(): Promise<boolean> {
-    if (!savedUrl) return false;
-    if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+  async function handleRefreshFromGitHubPayload(): Promise<ResultsPayload | null> {
+    if (!savedUrl) return null;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return null;
     try {
       const fresh = await fetchResultsFromUrl(savedUrl, savedToken);
       handleUpdatePayload(fresh, 'github');
-      return true;
+      return fresh;
     } catch {
-      return false;
+      return null;
     }
+  }
+
+  async function handleRefreshFromGitHub(): Promise<boolean> {
+    const fresh = await handleRefreshFromGitHubPayload();
+    return fresh !== null;
   }
 
   function handleSaveConnection(url: string, token: string) {
@@ -292,6 +297,7 @@ export default function App() {
           <PredixView
             payload={payload}
             onRefreshSource={handleRefreshFromGitHub}
+            onRefreshSourcePayload={handleRefreshFromGitHubPayload}
             onNotify={notify}
           />
         )}

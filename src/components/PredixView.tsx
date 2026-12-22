@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRightLeft,
@@ -9,6 +9,7 @@ import {
   Copy,
   Eye,
   Flame,
+  FlipVertical2,
   Grid3x3,
   History,
   Info,
@@ -28,6 +29,7 @@ import {
   parseManualPredixInput,
 } from '../engines/datasetAdapter';
 import type { CrowdResult } from '../engines/crowdEngine';
+import { assertFunnyOutput4D } from '../engines/funnyEngine';
 import type {
   HedgeCellStatus,
   HedgePair,
@@ -40,6 +42,7 @@ import {
 } from '../engines/lowestPayoutEngine';
 import { getPredixEngineById, PREDIX_ENGINES } from '../engines/logicRegistry';
 import type {
+  FunnyLogicResult,
   LowestPayoutConfig,
   PredixConfig,
   PredixDataset,
@@ -47,11 +50,13 @@ import type {
 } from '../engines/types';
 import type { ResultsPayload } from '../types';
 import { CrowdPanel } from './CrowdPanel';
+import { FunnyPanel } from './FunnyPanel';
 import { LowestPayoutPanel } from './LowestPayoutPanel';
 
 interface PredixViewProps {
   payload: ResultsPayload;
   onRefreshSource?: () => Promise<boolean>;
+  onRefreshSourcePayload?: () => Promise<ResultsPayload | null>;
   onNotify: (message: string, tone?: 'info' | 'error') => void;
 }
 
@@ -198,7 +203,12 @@ function PairCard({
   );
 }
 
-export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewProps) {
+export function PredixView({
+  payload,
+  onRefreshSource,
+  onRefreshSourcePayload,
+  onNotify,
+}: PredixViewProps) {
   const [activeLogicId, setActiveLogicId] = useState<string>(PREDIX_ENGINES[0].id);
   const activeEngine = useMemo(() => getPredixEngineById(activeLogicId), [activeLogicId]);
 
@@ -250,11 +260,7 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
     }
   }, [lpConfig]);
 
-  const effectiveConfig = useMemo<PredixConfig>(
-    () => ({ ...config, lowestPayout: lpConfig }),
-    [config, lpConfig]
-  );
-
+  const [funnySyncStamp, setFunnySyncStamp] = useState<string>(payload.last_updated);
   const [isSyncing, setIsSyncing] = useState(false);
 
   const [heatmapFilter, setHeatmapFilter] = useState<HeatmapFilter>('all');
@@ -276,6 +282,39 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
 
   const isCrowdEngine = activeEngine.id === 'logika_crowd';
   const isLowestPayoutEngine = activeEngine.id === 'logika_lowest_payout';
+  const isFunnyEngine = activeEngine.id === 'logika_funny';
+
+  // Ambil riwayat 4D terakhir khusus logika funny untuk menghindari duplikasi saat hitung ulang
+  const latestSavedFunny4D = useMemo<string | null>(() => {
+    if (!isFunnyEngine) return null;
+    const latest = snapshots[0]?.result as Partial<FunnyLogicResult> | undefined;
+    if (latest?.code4D && /^\d{4}$/.test(latest.code4D)) {
+      return latest.code4D;
+    }
+    return null;
+  }, [isFunnyEngine, snapshots]);
+
+  const effectiveConfig = useMemo<PredixConfig>(
+    () => ({
+      ...config,
+      lowestPayout: lpConfig,
+      lastFunnyResult: latestSavedFunny4D,
+      funnySyncedAt: funnySyncStamp,
+    }),
+    [config, lpConfig, latestSavedFunny4D, funnySyncStamp]
+  );
+
+  // Refs agar handleSyncAndRecalculate bebas stale closure / race condition
+  const latestPayloadRef = useRef(payload);
+  const latestConfigRef = useRef(effectiveConfig);
+  const latestEngineRef = useRef(activeEngine);
+  const latestMonthKeyRef = useRef(selectedMonthKey);
+  const syncSeqRef = useRef(0);
+
+  latestPayloadRef.current = payload;
+  latestConfigRef.current = effectiveConfig;
+  latestEngineRef.current = activeEngine;
+  latestMonthKeyRef.current = selectedMonthKey;
 
   const baseDataset = useMemo(
     () => buildDatasetFromTabel303(payload, selectedMonthKey),
@@ -291,13 +330,14 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
 
   const rawDisplayedResult = openedSnapshot ? openedSnapshot.result : liveResult;
   const hedgeResult =
-    !isCrowdEngine && !isLowestPayoutEngine
+    !isCrowdEngine && !isLowestPayoutEngine && !isFunnyEngine
       ? (rawDisplayedResult as HedgeResult)
       : null;
   const crowdResult = isCrowdEngine ? (rawDisplayedResult as CrowdResult) : null;
   const lowestPayoutResult = isLowestPayoutEngine
     ? (rawDisplayedResult as LowestPayoutResult)
     : null;
+  const funnyResult = isFunnyEngine ? (rawDisplayedResult as FunnyLogicResult) : null;
 
   const selectedEntry: NumberAuditEntry | undefined = useMemo(
     () => hedgeResult?.entries.find((e) => e.number === selectedNumber),
@@ -326,26 +366,78 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
     [hedgeResult]
   );
 
-  async function handleSyncTabel303() {
+  /**
+   * Sinkronkan snapshot terbaru (lotto, pools, sgp, sdy, sdy_6d, hk_6d) dan jalankan ulang
+   * logika yang sedang aktif tanpa menimpa/menghapus Riwayat Tersimpan.
+   */
+  async function handleSyncAndRecalculate() {
+    const seq = ++syncSeqRef.current;
     setManualDataset(null);
     setOpenedSnapshot(null);
     setManualError(null);
-
-    if (!onRefreshSource) {
-      onNotify('Predix tersinkron ke data aktif Tabel303 Sync.');
-      return;
-    }
-
     setIsSyncing(true);
+
     try {
-      const updated = await onRefreshSource();
-      if (updated) {
-        onNotify('Sinkronisasi langsung Tabel303 Sync berhasil diperbarui.');
+      let freshPayload: ResultsPayload | null = null;
+      let refreshedRemote = false;
+
+      if (onRefreshSourcePayload) {
+        freshPayload = await onRefreshSourcePayload();
+        refreshedRemote = freshPayload !== null;
+      } else if (onRefreshSource) {
+        refreshedRemote = await onRefreshSource();
+      }
+
+      // Cegah race condition bila ada klik sync berikutnya sebelum request ini selesai
+      if (seq !== syncSeqRef.current) return;
+
+      const resolvedPayload = freshPayload ?? latestPayloadRef.current;
+      const syncTimestamp = `${new Date().toLocaleString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+      })} WIB`;
+      setFunnySyncStamp(syncTimestamp);
+
+      const months = getAvailablePredixMonths(resolvedPayload);
+      const nextMonthKey =
+        months.some((m) => m.monthKey === latestMonthKeyRef.current)
+          ? latestMonthKeyRef.current
+          : months[0]?.monthKey ?? '';
+
+      if (nextMonthKey && nextMonthKey !== latestMonthKeyRef.current) {
+        setSelectedMonthKey(nextMonthKey);
+      }
+
+      const freshDataset = buildDatasetFromTabel303(resolvedPayload, nextMonthKey);
+      freshDataset.syncedAt = syncTimestamp;
+
+      const engine = latestEngineRef.current;
+      const freshConfig: PredixConfig = {
+        ...latestConfigRef.current,
+        funnySyncedAt: syncTimestamp,
+      };
+      const recalc = engine.calculate(freshDataset, freshConfig);
+
+      if (engine.id === 'logika_funny') {
+        const fRes = recalc as FunnyLogicResult;
+        const statusPrefix = refreshedRemote
+          ? 'Sinkronisasi Tabel303 berhasil'
+          : 'Data lokal aktif dipakai';
+        onNotify(
+          `${statusPrefix} · logika funny diperbarui (seed ${fRes.seedHash}, ${fRes.sourcesUsed.length}/6 sumber).`
+        );
+      } else if (refreshedRemote) {
+        onNotify(
+          `Sinkronisasi langsung Tabel303 Sync berhasil & "${engine.name}" dihitung ulang.`
+        );
       } else {
-        onNotify('Menggunakan data aktif Tabel303 Sync yang tersimpan di perangkat.');
+        onNotify(
+          `Menggunakan data aktif Tabel303 Sync di perangkat & "${engine.name}" dihitung ulang.`
+        );
       }
     } finally {
-      setIsSyncing(false);
+      if (seq === syncSeqRef.current) {
+        setIsSyncing(false);
+      }
     }
   }
 
@@ -354,12 +446,33 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
     const result = activeEngine.calculate(activeDataset, effectiveConfig);
     const updatedList = activeEngine.saveSnapshot(result, activeDataset);
     setSnapshots(updatedList);
+    if (isFunnyEngine) {
+      const code = assertFunnyOutput4D((result as FunnyLogicResult).code4D);
+      onNotify(`Hasil "${activeEngine.name}" (${code}) disimpan ke ${activeEngine.storageKey}.`);
+      return;
+    }
     onNotify(
       `Hasil "${activeEngine.name}" dihitung & disimpan (${activeEngine.storageKey}).`
     );
   }
 
+  async function handleCopyStrictFunny4D(code4D: string) {
+    try {
+      const validated = assertFunnyOutput4D(code4D);
+      await copyTextFallback(validated);
+      onNotify(`Kode 4 digit ${validated} disalin.`);
+    } catch {
+      onNotify('Output logika funny gagal disalin (wajib tepat 4 digit angka).', 'error');
+    }
+  }
+
   async function handleCopySummary() {
+    if (isFunnyEngine) {
+      const fRes = rawDisplayedResult as FunnyLogicResult;
+      await handleCopyStrictFunny4D(fRes.code4D);
+      return;
+    }
+
     const sourceLabel = openedSnapshot
       ? {
           ...activeDataset,
@@ -537,6 +650,7 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
             const active = engine.id === activeEngine.id;
             const isCrowd = engine.id === 'logika_crowd';
             const isLowest = engine.id === 'logika_lowest_payout';
+            const isFunny = engine.id === 'logika_funny';
             return (
               <button
                 key={engine.id}
@@ -548,7 +662,9 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
                       ? 'border-red-400/60 bg-red-500/20 text-white shadow-sm'
                       : isLowest
                         ? 'border-indigo-400/60 bg-indigo-500/25 text-white shadow-sm'
-                        : 'border-cyan-400/60 bg-cyan-500/20 text-white shadow-sm'
+                        : isFunny
+                          ? 'border-amber-400/60 bg-amber-500/20 text-white shadow-sm'
+                          : 'border-cyan-400/60 bg-cyan-500/20 text-white shadow-sm'
                     : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
                 }`}
               >
@@ -556,6 +672,8 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
                   <Flame className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
                 ) : isLowest ? (
                   <Calculator className="h-3.5 w-3.5 text-indigo-300" aria-hidden="true" />
+                ) : isFunny ? (
+                  <FlipVertical2 className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
                 ) : (
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
                 )}
@@ -579,7 +697,7 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleSyncTabel303}
+              onClick={handleSyncAndRecalculate}
               disabled={isSyncing}
               className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/20 px-3 py-2 text-xs font-medium text-cyan-100 transition-colors hover:bg-cyan-500/30 disabled:opacity-60 cursor-pointer"
             >
@@ -841,7 +959,9 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
           })}
         </section>
 
-        {isLowestPayoutEngine && lowestPayoutResult ? (
+        {isFunnyEngine && funnyResult ? (
+          <FunnyPanel result={funnyResult} onCopyStrict4D={handleCopyStrictFunny4D} />
+        ) : isLowestPayoutEngine && lowestPayoutResult ? (
           <LowestPayoutPanel
             result={lowestPayoutResult}
             lpConfig={lpConfig}
@@ -1298,11 +1418,13 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden="true" />
           <p>
             <span className="font-semibold text-slate-100">Catatan:</span>{' '}
-            {isLowestPayoutEngine
-              ? 'Ini simulasi liabilitas/risiko deterministik (H, P(s), Pi(s), M(s)), bukan prediksi RNG untuk pasaran resmi.'
-              : isCrowdEngine
-                ? 'logika crowd menghitung CrowdScore(x) secara deterministik untuk analisis eksposur/split/cap bandar dan perbandingan blokir terhadap logika hedge—bukan rekomendasi acak.'
-                : `${activeEngine.name} hanya menghitung ulang irisan dan urutan prioritas data aktif secara deterministik untuk mengelola eksposur/keramaian—bukan untuk menaikkan peluang undian acak.`}
+            {isFunnyEngine
+              ? 'logika funny memperlakukan tabel sebagai peta keramaian & bias herding dengan kontrak output ketat 4 digit angka (^\\d{4}$)—bukan ramalan masa depan.'
+              : isLowestPayoutEngine
+                ? 'Ini simulasi liabilitas/risiko deterministik (H, P(s), Pi(s), M(s)), bukan prediksi RNG untuk pasaran resmi.'
+                : isCrowdEngine
+                  ? 'logika crowd menghitung CrowdScore(x) secara deterministik untuk analisis eksposur/split/cap bandar dan perbandingan blokir terhadap logika hedge—bukan rekomendasi acak.'
+                  : `${activeEngine.name} hanya menghitung ulang irisan dan urutan prioritas data aktif secara deterministik untuk mengelola eksposur/keramaian—bukan untuk menaikkan peluang undian acak.`}
           </p>
         </footer>
       </div>
@@ -1408,10 +1530,14 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
                 snapshots.map((snap) => {
                   const isCrowdSnap = snap.logicId === 'logika_crowd';
                   const isLpSnap = snap.logicId === 'logika_lowest_payout';
+                  const isFunnySnap = snap.logicId === 'logika_funny';
                   const hedgeSnapRes =
-                    !isCrowdSnap && !isLpSnap ? (snap.result as HedgeResult) : null;
+                    !isCrowdSnap && !isLpSnap && !isFunnySnap
+                      ? (snap.result as HedgeResult)
+                      : null;
                   const crowdSnapRes = isCrowdSnap ? (snap.result as CrowdResult) : null;
                   const lpSnapRes = isLpSnap ? (snap.result as LowestPayoutResult) : null;
+                  const funnySnapRes = isFunnySnap ? (snap.result as FunnyLogicResult) : null;
                   return (
                     <div
                       key={snap.id}
@@ -1436,7 +1562,16 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
                             </span>
                           )}
                         </div>
-                        {lpSnapRes ? (
+                        {funnySnapRes ? (
+                          <>
+                            <p className="font-mono text-sm font-bold text-amber-200 tracking-widest">
+                              {funnySnapRes.code4D}
+                            </p>
+                            <p className="text-[11px] text-slate-300 tabular-nums">
+                              seed {funnySnapRes.seedHash} · {funnySnapRes.sourcesUsed.length}/6 sumber · CAP efektif {funnySnapRes.effectiveCapAfterStopLoss}
+                            </p>
+                          </>
+                        ) : lpSnapRes ? (
                           <>
                             <p className="text-[11px] text-indigo-200 tabular-nums">
                               H={lpSnapRes.totalHandle.toLocaleString('id-ID')} · s*={lpSnapRes.bestOutcome.outcome} · P(s*)={lpSnapRes.bestOutcome.payout.toLocaleString('id-ID')} · M(s*)={lpSnapRes.bestOutcome.marginPercent}%
@@ -1535,8 +1670,9 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
               Menu <span className="font-semibold text-white">predix</span> sudah memakai
               arsitektur registry terpisah. Saat ini tersedia{' '}
               <span className="font-semibold text-emerald-300">logika hedge</span>,{' '}
-              <span className="font-semibold text-orange-300">logika crowd</span>, dan{' '}
-              <span className="font-semibold text-indigo-300">logika lowest payout</span>.
+              <span className="font-semibold text-orange-300">logika crowd</span>,{' '}
+              <span className="font-semibold text-indigo-300">logika lowest payout</span>, dan{' '}
+              <span className="font-semibold text-amber-300">logika funny</span>.
             </p>
             <div className="rounded-xl border border-white/10 bg-[#080F1E] p-3 text-[11px] font-mono text-slate-200 space-y-1">
               <div className="text-cyan-300">src/engines/</div>
@@ -1544,6 +1680,7 @@ export function PredixView({ payload, onRefreshSource, onNotify }: PredixViewPro
               <div>├─ hedgeEngine.ts (aktif · anti-keramaian)</div>
               <div>├─ crowdEngine.ts (aktif · deteksi hot spot)</div>
               <div>├─ lowestPayoutEngine.ts (aktif · simulasi liabilitas)</div>
+              <div>├─ funnyEngine.ts (aktif · inversi 4 digit)</div>
               <div>└─ logicRegistry.ts (daftarkan engine baru)</div>
             </div>
             <p className="text-[11px] text-slate-400">

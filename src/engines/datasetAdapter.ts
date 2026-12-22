@@ -1,11 +1,130 @@
 import type { ResultsPayload } from '../types';
 import { BOS_LIST, calculateBosQuotas, type BosId } from '../utils/gaskanUtils';
 import type {
+  FunnyQuotaStatus,
+  FunnySourceKey,
+  FunnySourceSnapshot,
   PredixBosInput,
   PredixBosKey,
   PredixDataset,
   PredixFrequencyItem,
 } from './types';
+
+interface FunnySourceDef {
+  key: FunnySourceKey;
+  label: string;
+  categoryKey: string;
+  columnName: string;
+  fallbackCategoryKey?: string;
+  fallbackColumnName?: string;
+}
+
+const FUNNY_SOURCE_DEFS: FunnySourceDef[] = [
+  { key: 'lotto', label: 'HK Lotto', categoryKey: 'hk-lotto', columnName: 'HK LOTTO' },
+  { key: 'pools', label: 'HK Pools', categoryKey: 'hk-sgp-sdy', columnName: 'HK' },
+  {
+    key: 'sgp',
+    label: 'SGP',
+    categoryKey: 'hk-sgp-sdy',
+    columnName: 'SGP',
+    fallbackCategoryKey: 'sgp-4d',
+    fallbackColumnName: 'SGP 4D',
+  },
+  { key: 'sdy', label: 'SDY', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
+  { key: 'sdy_6d', label: 'SDY 6D', categoryKey: 'sdy-6d', columnName: 'SDY 6D' },
+  { key: 'hk_6d', label: 'HK 6D', categoryKey: 'hk-6d', columnName: 'HK 6D' },
+];
+
+const QUOTA_STATUS_TO_COLOR: Record<
+  'belum' | 'sisa' | 'habis' | 'pinjam',
+  FunnyQuotaStatus
+> = {
+  belum: 'putih',
+  sisa: 'biru',
+  habis: 'merah',
+  pinjam: 'kuning',
+};
+
+export function buildFunnySourcesFromPayload(
+  payload: ResultsPayload,
+  targetMonthKey?: string
+): Partial<Record<FunnySourceKey, FunnySourceSnapshot>> {
+  const result: Partial<Record<FunnySourceKey, FunnySourceSnapshot>> = {};
+
+  for (const def of FUNNY_SOURCE_DEFS) {
+    let calc = calculateBosQuotas(payload, {
+      id: def.key === 'lotto' ? 'hk-lotto' : def.key === 'sdy' ? 'sdy' : 'hk-pools',
+      name: def.label,
+      categoryKey: def.categoryKey,
+      columnName: def.columnName,
+      sourceNote: `${def.categoryKey} · ${def.columnName}`,
+    });
+
+    if (
+      calc.months.length === 0 &&
+      def.fallbackCategoryKey &&
+      def.fallbackColumnName
+    ) {
+      calc = calculateBosQuotas(payload, {
+        id: 'hk-pools',
+        name: def.label,
+        categoryKey: def.fallbackCategoryKey,
+        columnName: def.fallbackColumnName,
+        sourceNote: `${def.fallbackCategoryKey} · ${def.fallbackColumnName}`,
+      });
+    }
+
+    const month = targetMonthKey
+      ? calc.months.find((m) => m.monthKey === targetMonthKey) ?? calc.months[0]
+      : calc.months[0];
+
+    if (!month) {
+      result[def.key] = {
+        key: def.key,
+        label: def.label,
+        periodLabel: '',
+        firstDate: null,
+        lastDate: null,
+        drawCount: 0,
+        quotas: {},
+        counts: { putih: 0, biru: 0, merah: 0, kuning: 0 },
+        hotSpots: [],
+        belum: [],
+        available: false,
+      };
+      continue;
+    }
+
+    const quotas: Record<string, FunnyQuotaStatus> = {};
+    for (const entry of month.entries) {
+      quotas[entry.number] = QUOTA_STATUS_TO_COLOR[entry.status];
+    }
+
+    result[def.key] = {
+      key: def.key,
+      label: def.label,
+      periodLabel: month.monthLabel,
+      firstDate: month.firstDate,
+      lastDate: month.lastDate,
+      drawCount: month.drawCount,
+      quotas,
+      counts: {
+        putih: month.belumList.length,
+        biru: month.sisaList.length,
+        merah: month.habisList.length,
+        kuning: month.pinjamList.length,
+      },
+      hotSpots: month.mostFrequent.map((e) => ({
+        number: e.number,
+        count: e.usedCount,
+      })),
+      belum: month.belumList.map((e) => e.number),
+      available: month.drawCount > 0,
+    };
+  }
+
+  return result;
+}
 
 const BOS_ID_TO_KEY: Record<BosId, PredixBosKey> = {
   sdy: 'sdy',
@@ -125,7 +244,9 @@ export function buildDatasetFromTabel303(
     isManual: false,
     hasPartialWarning,
     lastUpdated: payload.last_updated,
+    syncedAt: payload.last_updated,
     bos: bosMap,
+    funnySources: buildFunnySourcesFromPayload(payload, targetMonthKey),
   };
 }
 
