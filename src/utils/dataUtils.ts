@@ -238,14 +238,18 @@ function resolveFetchTarget(
 
   if (rawMatch) {
     const [, owner, repo, branch, filePath] = rawMatch;
-    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}&${cacheBuster}`;
-    const apiHeaders: Record<string, string> = {
-      Accept: 'application/vnd.github.raw+json',
-    };
     if (cleanToken) {
-      apiHeaders.Authorization = `Bearer ${cleanToken}`;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}&${cacheBuster}`;
+      return {
+        url: apiUrl,
+        headers: {
+          Accept: 'application/vnd.github.raw+json',
+          Authorization: `Bearer ${cleanToken}`,
+        },
+      };
     }
-    return { url: apiUrl, headers: apiHeaders };
+    const rawBase = cleanUrl.split('?')[0];
+    return { url: `${rawBase}?${cacheBuster}`, headers: {} };
   }
 
   if (cleanToken) {
@@ -270,18 +274,20 @@ export async function fetchResultsFromUrl(
     cache: 'no-store',
   });
 
-  // Jika GitHub API publik terkena rate-limit (403/429) tanpa token, fallback ke URL raw dengan cache-buster
-  if (
-    !response.ok &&
-    (response.status === 403 || response.status === 429) &&
-    !token?.trim() &&
-    inputUrl.trim().includes('raw.githubusercontent.com')
-  ) {
-    const rawBase = inputUrl.trim().split('?')[0];
-    response = await fetch(`${rawBase}?_=${Date.now()}`, {
-      method: 'GET',
-      cache: 'no-store',
-    });
+  // Fallback jika raw CDN gagal sementara pada repo publik
+  const rawMatch = inputUrl
+    .trim()
+    .match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+?)(?:\?.*)?$/);
+  if (!response.ok && !token?.trim() && rawMatch) {
+    const [, owner, repo, branch, filePath] = rawMatch;
+    response = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/vnd.github.raw+json' },
+        cache: 'no-store',
+      }
+    );
   }
 
   if (!response.ok) {

@@ -263,6 +263,13 @@ export function PredixView({
   const [funnySyncStamp, setFunnySyncStamp] = useState<string>(payload.last_updated);
   const [isSyncing, setIsSyncing] = useState(false);
 
+  // Sinkronkan stempel waktu Predix saat App.tsx menerima pembaruan data otomatis / upload / paste
+  useEffect(() => {
+    if (payload.last_updated) {
+      setFunnySyncStamp(payload.last_updated);
+    }
+  }, [payload.last_updated]);
+
   const [heatmapFilter, setHeatmapFilter] = useState<HeatmapFilter>('all');
   const [selectedNumber, setSelectedNumber] = useState<string>('00');
 
@@ -370,11 +377,14 @@ export function PredixView({
    * Sinkronkan snapshot terbaru (lotto, pools, sgp, sdy, sdy_6d, hk_6d) dan jalankan ulang
    * logika yang sedang aktif tanpa menimpa/menghapus Riwayat Tersimpan.
    */
-  async function handleSyncAndRecalculate() {
+  async function handleSyncAndRecalculate(options?: { silent?: boolean }) {
+    const silent = Boolean(options?.silent);
     const seq = ++syncSeqRef.current;
-    setManualDataset(null);
-    setOpenedSnapshot(null);
-    setManualError(null);
+    if (!silent) {
+      setManualDataset(null);
+      setOpenedSnapshot(null);
+      setManualError(null);
+    }
     setIsSyncing(true);
 
     try {
@@ -392,9 +402,11 @@ export function PredixView({
       if (seq !== syncSeqRef.current) return;
 
       const resolvedPayload = freshPayload ?? latestPayloadRef.current;
-      const syncTimestamp = `${new Date().toLocaleString('id-ID', {
-        timeZone: 'Asia/Jakarta',
-      })} WIB`;
+      const syncTimestamp = silent
+        ? resolvedPayload.last_updated
+        : `${resolvedPayload.last_updated} · sync ${new Date().toLocaleTimeString('id-ID', {
+            timeZone: 'Asia/Jakarta',
+          })} WIB`;
       setFunnySyncStamp(syncTimestamp);
 
       const months = getAvailablePredixMonths(resolvedPayload);
@@ -417,21 +429,31 @@ export function PredixView({
       };
       const recalc = engine.calculate(freshDataset, freshConfig);
 
+      if (silent) {
+        if (refreshedRemote && engine.id === 'logika_funny') {
+          const fRes = recalc as FunnyLogicResult;
+          onNotify(
+            `Data terbaru dimuat (${resolvedPayload.last_updated}) · logika funny seed ${fRes.seedHash}.`
+          );
+        }
+        return;
+      }
+
       if (engine.id === 'logika_funny') {
         const fRes = recalc as FunnyLogicResult;
         const statusPrefix = refreshedRemote
-          ? 'Sinkronisasi Tabel303 berhasil'
-          : 'Data lokal aktif dipakai';
+          ? `Sinkronisasi Tabel303 berhasil (${resolvedPayload.last_updated})`
+          : `Data lokal aktif dipakai (${resolvedPayload.last_updated})`;
         onNotify(
           `${statusPrefix} · logika funny diperbarui (seed ${fRes.seedHash}, ${fRes.sourcesUsed.length}/6 sumber).`
         );
       } else if (refreshedRemote) {
         onNotify(
-          `Sinkronisasi langsung Tabel303 Sync berhasil & "${engine.name}" dihitung ulang.`
+          `Sinkronisasi langsung Tabel303 Sync (${resolvedPayload.last_updated}) berhasil & "${engine.name}" dihitung ulang.`
         );
       } else {
         onNotify(
-          `Menggunakan data aktif Tabel303 Sync di perangkat & "${engine.name}" dihitung ulang.`
+          `Menggunakan data aktif Tabel303 Sync (${resolvedPayload.last_updated}) & "${engine.name}" dihitung ulang.`
         );
       }
     } finally {
@@ -440,6 +462,12 @@ export function PredixView({
       }
     }
   }
+
+  // Tarik otomatis data terbaru dari GitHub saat menu Predix dibuka
+  useEffect(() => {
+    void handleSyncAndRecalculate({ silent: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleCalculateAndSave() {
     setOpenedSnapshot(null);
@@ -697,7 +725,7 @@ export function PredixView({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleSyncAndRecalculate}
+              onClick={() => void handleSyncAndRecalculate()}
               disabled={isSyncing}
               className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/20 px-3 py-2 text-xs font-medium text-cyan-100 transition-colors hover:bg-cyan-500/30 disabled:opacity-60 cursor-pointer"
             >
@@ -886,7 +914,8 @@ export function PredixView({
                   <div>
                     <h2 className="text-sm font-bold text-white">{b.name}</h2>
                     <p className="text-[11px] text-slate-400">
-                      {b.periodLabel} · {dateRange}
+                      {b.periodLabel} · {dateRange} ·{' '}
+                      <span className="text-cyan-300 tabular-nums">{b.drawCount} hari</span>
                     </p>
                   </div>
                   {b.isPartial && (
