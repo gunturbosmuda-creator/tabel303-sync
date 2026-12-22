@@ -22,6 +22,7 @@ export type NavSection =
   | 'panel'
   | 'gaskan'
   | 'predix'
+  | 'racik'
   | 'alur-logika'
   | 'erek-erek'
   | 'android'

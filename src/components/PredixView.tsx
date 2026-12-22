@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRightLeft,
+  BookOpen,
   Calculator,
   ChevronDown,
   ChevronUp,
@@ -57,6 +58,7 @@ interface PredixViewProps {
   payload: ResultsPayload;
   onRefreshSource?: () => Promise<boolean>;
   onRefreshSourcePayload?: () => Promise<ResultsPayload | null>;
+  onOpenAlurLogika?: () => void;
   onNotify: (message: string, tone?: 'info' | 'error') => void;
 }
 
@@ -207,6 +209,7 @@ export function PredixView({
   payload,
   onRefreshSource,
   onRefreshSourcePayload,
+  onOpenAlurLogika,
   onNotify,
 }: PredixViewProps) {
   const [activeLogicId, setActiveLogicId] = useState<string>(PREDIX_ENGINES[0].id);
@@ -660,16 +663,28 @@ export function PredixView({
             </p>
           </div>
 
-          {openedSnapshot && (
-            <button
-              type="button"
-              onClick={() => setOpenedSnapshot(null)}
-              className="inline-flex items-center gap-1.5 self-start rounded-lg border border-sky-400/40 bg-sky-500/20 px-3 py-1.5 text-xs font-medium text-sky-100 hover:bg-sky-500/30 cursor-pointer"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-              Kembali ke Perhitungan Langsung
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2 self-start">
+            {onOpenAlurLogika && (
+              <button
+                type="button"
+                onClick={onOpenAlurLogika}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/[0.1] hover:text-white cursor-pointer"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+                Alur &amp; Rumus
+              </button>
+            )}
+            {openedSnapshot && (
+              <button
+                type="button"
+                onClick={() => setOpenedSnapshot(null)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-500/20 px-3 py-1.5 text-xs font-medium text-sky-100 hover:bg-sky-500/30 cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                Kembali ke Perhitungan Langsung
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Sub-Menu / Registry Tab Logika */}

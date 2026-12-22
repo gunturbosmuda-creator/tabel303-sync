@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
   BookMarked,
-  BookOpen,
   Database,
   Grid2x2,
   Layers,
+  SlidersHorizontal,
   WifiOff,
 } from 'lucide-react';
 import { DEFAULT_RESULTS_PAYLOAD, REPO_FILES } from './data/repoFiles';
 import { DataPanel } from './components/DataPanel';
 import { GaskanView } from './components/GaskanView';
 import { PredixView } from './components/PredixView';
+import { RacikView } from './components/RacikView';
 import { AlurLogikaView } from './components/AlurLogikaView';
 import { ErekErekView } from './components/ErekErekView';
 import { AndroidAppView } from './components/AndroidAppView';
@@ -39,7 +40,7 @@ const NAV_ITEMS: Array<{
   { id: 'panel', label: 'Panel Data', mobileLabel: 'Data', icon: Database },
   { id: 'gaskan', label: 'Gaskan', mobileLabel: 'Gaskan', icon: Grid2x2 },
   { id: 'predix', label: 'Predix', mobileLabel: 'Predix', icon: Layers },
-  { id: 'alur-logika', label: 'Alur Logika', mobileLabel: 'Alur', icon: BookOpen },
+  { id: 'racik', label: 'Racik', mobileLabel: 'Racik', icon: SlidersHorizontal },
   { id: 'erek-erek', label: 'Erek-Erek', mobileLabel: 'Erek', icon: BookMarked },
 ];
 
@@ -235,7 +236,7 @@ export default function App() {
             Tabel303 <span className="text-cyan-300">Sync</span>
           </button>
 
-          {/* Zone 2: 4 Clean Single-Line Nav Links */}
+          {/* Zone 2: 5 Clean Single-Line Nav Links */}
           <nav
             aria-label="Navigasi utama"
             className="hidden md:flex items-center gap-6"
@@ -298,8 +299,13 @@ export default function App() {
             payload={payload}
             onRefreshSource={handleRefreshFromGitHub}
             onRefreshSourcePayload={handleRefreshFromGitHubPayload}
+            onOpenAlurLogika={() => navigateTo('alur-logika')}
             onNotify={notify}
           />
+        )}
+
+        {activeNav === 'racik' && (
+          <RacikView payload={payload} onNotify={notify} />
         )}
 
         {activeNav === 'alur-logika' && <AlurLogikaView />}
@@ -339,6 +345,13 @@ export default function App() {
               className="text-slate-300 hover:text-cyan-300 hover:underline cursor-pointer"
             >
               Predix
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('racik')}
+              className="text-slate-300 hover:text-cyan-300 hover:underline cursor-pointer"
+            >
+              Racik
             </button>
             <button
               type="button"
