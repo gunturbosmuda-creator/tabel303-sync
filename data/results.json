@@ -1,8 +1,8 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2026-12-23 14:50:56 WIB",
-  "last_updated_iso": "2026-12-23T14:50:56.095670+07:00",
+  "last_updated": "2026-12-23 17:49:56 WIB",
+  "last_updated_iso": "2026-12-23T17:49:56.237737+07:00",
   "total_categories": 5,
   "total_rows": 161,
   "categories": {
@@ -18,7 +18,7 @@
         {
           "Tanggal": "23-12-2026",
           "HK": "-",
-          "SGP": "-",
+          "SGP": "3385",
           "SDY": "5394"
         },
         {
