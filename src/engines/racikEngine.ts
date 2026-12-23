@@ -3,7 +3,6 @@ import type { CategoryData, ResultsPayload } from '../types';
 import { parseDateSortKey, isPendingValue } from '../utils/dataUtils';
 import { buildDatasetFromTabel303, buildFunnySourcesFromPayload } from './datasetAdapter';
 import { crowdEngine } from './crowdEngine';
-import { funnyEngine } from './funnyEngine';
 import { hedgeEngine } from './hedgeEngine';
 import { lowestPayoutEngine } from './lowestPayoutEngine';
 import type {
@@ -25,7 +24,6 @@ export type RacikAutoSourceId =
   | 'predix_hedge'
   | 'predix_crowd'
   | 'predix_lowest'
-  | 'predix_funny'
   | 'gaskan_putih'
   | 'gaskan_biru'
   | 'gaskan_merah'
@@ -65,7 +63,6 @@ export const RACIK_AUTO_SOURCES: Array<{
   { id: 'predix_hedge', label: 'logika hedge', group: 'predix', tone: 'emerald' },
   { id: 'predix_crowd', label: 'logika crowd (Hot)', group: 'predix', tone: 'rose' },
   { id: 'predix_lowest', label: 'logika lowest payout', group: 'predix', tone: 'indigo' },
-  { id: 'predix_funny', label: 'logika funny', group: 'predix', tone: 'amber' },
   { id: 'gaskan_putih', label: 'Gaskan Putih (Belum)', group: 'gaskan', tone: 'slate' },
   { id: 'gaskan_biru', label: 'Gaskan Biru (Sisa 1)', group: 'gaskan', tone: 'cyan' },
   { id: 'gaskan_merah', label: 'Gaskan Merah (Habis)', group: 'gaskan', tone: 'rose' },
@@ -464,25 +461,6 @@ export function collectAutoSourceNumbers(
       nums.map((x) => x.slice(-2)),
       mode
     );
-  }
-  if (sourceId === 'predix_funny') {
-    const res = funnyEngine.calculate(dataset, cfg);
-    if (mode === '4D') {
-      const list = [res.code4D];
-      for (const f of res.frontPool.slice(0, 4)) {
-        for (const b of res.backPool.slice(0, 4)) {
-          if (f.number !== b.number) list.push(`${f.number}${b.number}`);
-        }
-      }
-      return Array.from(new Set(list));
-    }
-    const nums = [
-      res.code4D.slice(2, 4),
-      res.code4D.slice(0, 2),
-      ...res.frontPool.slice(0, 6).map((x) => x.number),
-      ...res.backPool.slice(0, 6).map((x) => x.number),
-    ];
-    return lift2DToMode(nums, mode);
   }
 
   // Gaskan status groups from active target market snapshot

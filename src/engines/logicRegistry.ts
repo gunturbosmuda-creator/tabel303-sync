@@ -1,5 +1,4 @@
 import { crowdEngine } from './crowdEngine';
-import { funnyEngine } from './funnyEngine';
 import { hedgeEngine } from './hedgeEngine';
 import { lowestPayoutEngine } from './lowestPayoutEngine';
 import type { PredixLogicEngine } from './types';
@@ -14,7 +13,6 @@ export const PREDIX_ENGINES: PredixLogicEngine[] = [
   hedgeEngine as unknown as PredixLogicEngine,
   crowdEngine as unknown as PredixLogicEngine,
   lowestPayoutEngine as unknown as PredixLogicEngine,
-  funnyEngine as unknown as PredixLogicEngine,
 ];
 
 export function getPredixEngineById(id: string): PredixLogicEngine {

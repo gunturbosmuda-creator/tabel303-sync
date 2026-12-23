@@ -257,7 +257,6 @@ export function RacikView({ payload, onNotify }: RacikViewProps) {
       predix_hedge: 0,
       predix_crowd: 0,
       predix_lowest: 0,
-      predix_funny: 0,
       gaskan_putih: 0,
       gaskan_biru: 0,
       gaskan_merah: 0,
@@ -267,7 +266,6 @@ export function RacikView({ payload, onNotify }: RacikViewProps) {
       predix_hedge: [],
       predix_crowd: [],
       predix_lowest: [],
-      predix_funny: [],
       gaskan_putih: [],
       gaskan_biru: [],
       gaskan_merah: [],
@@ -542,7 +540,8 @@ export function RacikView({ payload, onNotify }: RacikViewProps) {
   ).length;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-700/60 bg-[#080F1E] text-slate-100 shadow-xl">
+    <div className="relative overflow-hidden rounded-2xl hud-panel text-slate-100 shadow-xl">
+      <div aria-hidden="true" className="relative z-20 h-[2px] w-full hud-top-accent" />
       {/* Subtle Ambient Glass Background matching Predix */}
       <div
         aria-hidden="true"

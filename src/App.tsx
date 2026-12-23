@@ -223,17 +223,29 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080F1E] text-slate-100">
-      {/* Unified Dark Glass Top Bar matching Predix */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1220]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-12 md:h-14 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Wordmark */}
+    <div className="min-h-screen flex flex-col hud-backdrop bg-[#070C13] text-slate-100">
+      {/* Unified PANEL1302 Obsidian HUD Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-cyan-400/20 bg-[#070D16]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 md:h-16 max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+          {/* Zone 1: PANEL1302 Logo & Wordmark */}
           <button
             type="button"
             onClick={() => navigateTo('panel')}
-            className="text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            Tabel303 <span className="text-cyan-300">Sync</span>
+            <img
+              src="/assets/panel1302-mark.png"
+              alt="Logo PANEL1302"
+              className="h-9 md:h-10 w-auto object-contain mix-blend-lighten hud-logo-glow transition-transform duration-200 group-hover:scale-[1.03]"
+            />
+            <div className="flex flex-col items-start leading-none">
+              <span className="text-[15px] md:text-base font-extrabold tracking-[0.06em] text-white">
+                PANEL<span className="text-amber-400">1302</span>
+              </span>
+              <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-300/80">
+                Tabel303 Sync
+              </span>
+            </div>
           </button>
 
           {/* Zone 2: 5 Clean Single-Line Nav Links */}
@@ -258,7 +270,7 @@ export default function App() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-cyan-400"
+                      className="absolute inset-x-0 -bottom-[19px] h-[2px] rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-400"
                     />
                   )}
                 </button>
@@ -266,13 +278,14 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Spacer / Subtle Date Tag */}
-          <div className="hidden sm:flex items-center gap-2 shrink-0 text-[11px] font-mono text-slate-400 tabular-nums">
-            <span className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-slate-300">
+          {/* Zone 3: Subtle HUD Date Chip */}
+          <div className="hidden sm:flex items-center gap-2 shrink-0 text-[11px] font-mono tabular-nums">
+            <span className="rounded-md border border-cyan-400/25 bg-cyan-500/[0.06] px-2.5 py-1 text-cyan-200">
               {payload.last_updated}
             </span>
           </div>
         </div>
+        <div aria-hidden="true" className="pointer-events-none h-[1px] w-full hud-top-accent opacity-70" />
       </header>
 
       {/* Main Content */}
@@ -332,12 +345,22 @@ export default function App() {
         {activeNav === 'guide' && <SetupGuideView onNotify={notify} />}
       </main>
 
-      {/* Quiet Dark Footer (Desktop) */}
-      <footer className="hidden md:block border-t border-white/10 bg-[#0B1220]">
+      {/* Quiet Dark HUD Footer (Desktop) */}
+      <footer className="hidden md:block border-t border-cyan-400/15 bg-[#070D16]/90">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 py-4 text-xs text-slate-400 lg:px-8">
-          <span>
-            Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY 13.50 · SGP 17.05 · HK 23.00 WIB
-          </span>
+          <div className="flex items-center gap-3">
+            <img
+              src="/assets/panel1302-mark.png"
+              alt="PANEL1302"
+              className="h-6 w-auto object-contain mix-blend-lighten opacity-90"
+            />
+            <span>
+              <strong className="font-semibold text-slate-200">
+                PANEL<span className="text-amber-400">1302</span>
+              </strong>{' '}
+              · Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY 13.50 · SGP 17.05 · HK 23.00 WIB
+            </span>
+          </div>
           <div className="flex items-center gap-5">
             <button
               type="button"
@@ -374,8 +397,9 @@ export default function App() {
       {/* Mobile Bottom Navigation Bar (5 clean tabs) */}
       <nav
         aria-label="Navigasi bawah"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0B1220]/95 backdrop-blur-md pb-safe md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-cyan-400/20 bg-[#070D16]/95 backdrop-blur-md pb-safe md:hidden"
       >
+        <div aria-hidden="true" className="pointer-events-none h-[1px] w-full hud-top-accent opacity-65" />
         <div className="grid h-14 grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -385,10 +409,16 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => navigateTo(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
                   active ? 'text-cyan-300' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-gradient-to-r from-cyan-400 to-amber-400"
+                  />
+                )}
                 <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                 <span className="leading-none">{item.mobileLabel}</span>
               </button>
@@ -415,7 +445,7 @@ export default function App() {
           className={`fixed bottom-16 right-4 z-50 max-w-sm rounded-lg border px-4 py-2.5 text-xs font-medium shadow-lg backdrop-blur-md transition-opacity md:bottom-5 md:right-5 ${
             toast.tone === 'error'
               ? 'border-rose-400/45 bg-rose-950/90 text-rose-100'
-              : 'border-cyan-400/40 bg-[#0F172A]/95 text-slate-100'
+              : 'border-cyan-400/40 bg-[#0B121D]/95 text-cyan-50'
           }`}
         >
           {toast.message}

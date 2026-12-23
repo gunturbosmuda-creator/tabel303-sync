@@ -89,9 +89,10 @@ function BosSectionCard({
   }
 
   return (
-    <section className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-md">
+    <section className="overflow-hidden rounded-xl hud-panel">
+      <div aria-hidden="true" className="h-[2px] w-full hud-top-accent opacity-80" />
       {/* Header Bos */}
-      <div className="flex flex-col gap-2 border-b border-white/10 bg-[#0B1220]/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 border-b border-cyan-400/15 bg-[#070D16]/75 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-bold tracking-tight text-white">
             Bos {result.bos.name}

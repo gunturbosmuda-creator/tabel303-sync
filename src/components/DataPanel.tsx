@@ -238,45 +238,66 @@ export function DataPanel({
 
   return (
     <div className="space-y-6">
-      {/* Intro Heading + Clean Metadata */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
-            Panel Data Hasil Tabel303
-          </h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
-            <span>Sumber aktif: <span className="text-slate-200">{ORIGIN_LABEL[sourceOrigin]}</span></span>
-            <span aria-hidden="true">·</span>
-            <a
-              href={payload.source}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+      {/* PANEL1302 Obsidian HUD Hero Banner */}
+      <section className="relative overflow-hidden rounded-2xl hud-panel">
+        <div aria-hidden="true" className="h-[2px] w-full hud-top-accent" />
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <img
+              src="/assets/panel1302-mark.png"
+              alt="Logo PANEL1302"
+              className="h-20 w-auto shrink-0 self-start object-contain sm:h-24 sm:self-center mix-blend-lighten hud-logo-glow"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <h1 className="text-2xl font-extrabold tracking-[0.06em] text-white sm:text-3xl">
+                  PANEL<span className="text-amber-400">1302</span>
+                </h1>
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-300/90">
+                  Tabel303 Sync
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-slate-300">
+                Panel data keluaran harian HK Pools, HK Lotto, SGP, dan SDY tersinkronisasi otomatis.
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                <span>
+                  Sumber aktif: <span className="text-slate-200">{ORIGIN_LABEL[sourceOrigin]}</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={payload.source}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+                >
+                  {payload.source}
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+                <span aria-hidden="true">·</span>
+                <span>SDY 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadAllCsv}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/12 px-3.5 py-2 text-xs font-semibold text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-500/20 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {payload.source}
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-            <span aria-hidden="true">·</span>
-            <span>Jadwal cloud: SDY 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
+              <Download className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+              Unduh Semua CSV
+            </button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleDownloadAllCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            Unduh Semua CSV
-          </button>
-        </div>
-      </div>
+      </section>
 
-      {/* Summary Strip (Single Elevation, Translucent Glass) */}
-      <div className="grid grid-cols-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-md sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      {/* Summary Strip (Obsidian HUD Glass) */}
+      <div className="grid grid-cols-2 divide-y divide-cyan-400/10 rounded-xl hud-panel sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-4">
           <div className="text-xs text-slate-400">Terakhir diperbarui</div>
-          <div className="mt-1 font-mono text-sm font-semibold text-white tabular-nums">
+          <div className="mt-1 font-mono text-sm font-semibold text-cyan-200 tabular-nums">
             {payload.last_updated}
           </div>
         </div>
@@ -310,7 +331,7 @@ export function DataPanel({
       </div>
 
       {/* Data Source Connection Bar */}
-      <section className="rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md">
+      <section className="rounded-xl hud-panel p-4">
         <form
           onSubmit={handleFetchUrl}
           className="flex flex-col gap-3 lg:flex-row lg:items-center"
@@ -325,7 +346,7 @@ export function DataPanel({
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://raw.githubusercontent.com/username/repo/main/data/results.json"
-              className="w-full rounded-lg border border-white/15 bg-[#0F172A] px-3.5 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
+              className="w-full rounded-lg border border-cyan-300/15 bg-[#08101A] px-3.5 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
             />
           </div>
 
@@ -433,9 +454,9 @@ export function DataPanel({
       </section>
 
       {/* Main Table Section */}
-      <section className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-md">
+      <section className="overflow-hidden rounded-xl hud-panel">
         {/* Category Tabs */}
-        <div className="flex flex-col gap-3 border-b border-white/10 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-cyan-400/15 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="tablist"
             aria-label="Kategori tabel hasil"
@@ -453,8 +474,8 @@ export function DataPanel({
                   onClick={() => setActiveKey(key)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'border-cyan-400/60 bg-cyan-500/20 text-white'
-                      : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.1] hover:text-white'
+                      ? 'border-cyan-400/60 bg-gradient-to-r from-cyan-500/25 to-amber-500/10 text-white shadow-[0_0_12px_-6px_rgba(34,211,238,0.65)]'
+                      : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-400/30 hover:bg-white/[0.08] hover:text-white'
                   }`}
                 >
                   {cat.label}
@@ -479,7 +500,7 @@ export function DataPanel({
         </div>
 
         {/* Search & Export Toolbar */}
-        <div className="flex flex-col gap-3 border-b border-white/10 bg-[#0B1220]/60 px-4 py-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 border-b border-cyan-400/15 bg-[#070D16]/70 px-4 py-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1 max-w-xs">
               <Search
@@ -495,7 +516,7 @@ export function DataPanel({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari tanggal (mis. 21-12-2026) atau angka"
-                className="w-full rounded-lg border border-white/15 bg-[#0F172A] py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
+                className="w-full rounded-lg border border-cyan-300/15 bg-[#08101A] py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
               />
             </div>
 
@@ -587,7 +608,7 @@ export function DataPanel({
           ) : (
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-white/10 bg-[#0F172A]/80">
+                <tr className="border-b border-cyan-400/15 bg-[#0A1320]/90">
                   {activeCategory.columns.map((col, idx) => (
                     <th
                       key={col}
@@ -653,7 +674,7 @@ export function DataPanel({
           aria-modal="true"
           aria-labelledby="paste-modal-title"
         >
-          <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-[#0F172A] p-5 text-slate-100 shadow-2xl">
+          <div className="w-full max-w-2xl rounded-2xl border border-cyan-400/25 bg-[#0B121D] p-5 text-slate-100 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2

@@ -1,10 +1,7 @@
 import type { CrowdResult } from './crowdEngine';
-import { assertFunnyOutput4D, runFunnyLogic } from './funnyEngine';
 import type { HedgeResult } from './hedgeEngine';
 import type { LowestPayoutResult } from './lowestPayoutEngine';
 import type {
-  FunnyLogicResult,
-  FunnySourceKey,
   PredixBosKey,
   PredixConfig,
   PredixDataset,
@@ -274,11 +271,10 @@ export function buildBosPredictions(params: {
   logicId: string;
   logicName: string;
   dataset: PredixDataset;
-  config: PredixConfig;
   result: unknown;
   nowMs?: number;
 }): BosPredictionCardData[] {
-  const { logicId, logicName, dataset, config, result } = params;
+  const { logicId, logicName, dataset, result } = params;
   const nowMs = params.nowMs ?? Date.now();
 
   return BOS_SCHEDULES.map((meta) => {
@@ -384,74 +380,26 @@ export function buildBosPredictions(params: {
       };
     }
 
-    // 3. LOGIKA LOWEST PAYOUT
-    if (logicId === 'logika_lowest_payout') {
-      const lpRes = result as LowestPayoutResult;
-      const rankedSafe = lpRes.heatmap2D
-        .slice()
-        .sort((a, b) => {
-          const aCold = bos.belum.includes(a.tail2D) ? 1 : 0;
-          const bCold = bos.belum.includes(b.tail2D) ? 1 : 0;
-          const aHot = bosHotSet.has(a.tail2D) ? 1 : 0;
-          const bHot = bosHotSet.has(b.tail2D) ? 1 : 0;
-          return (
-            aHot - bHot ||
-            bCold - aCold ||
-            a.minPayout - b.minPayout ||
-            mixRank(seed, a.tail2D) - mixRank(seed, b.tail2D)
-          );
-        });
+    // 3. LOGIKA LOWEST PAYOUT (fallback default for 3rd logic)
+    const lpRes = result as LowestPayoutResult;
+    const rankedSafe = lpRes.heatmap2D
+      .slice()
+      .sort((a, b) => {
+        const aCold = bos.belum.includes(a.tail2D) ? 1 : 0;
+        const bCold = bos.belum.includes(b.tail2D) ? 1 : 0;
+        const aHot = bosHotSet.has(a.tail2D) ? 1 : 0;
+        const bHot = bosHotSet.has(b.tail2D) ? 1 : 0;
+        return (
+          aHot - bHot ||
+          bCold - aCold ||
+          a.minPayout - b.minPayout ||
+          mixRank(seed, a.tail2D) - mixRank(seed, b.tail2D)
+        );
+      });
 
-      const topSafe = rankedSafe.slice(0, 5).map((x) => x.tail2D);
-      const avoidHigh = lpRes.highestRiskTop5.slice(0, 4).map((x) => x.outcome.slice(-2));
-      const pairs = buildDistinctPairs(topSafe, topSafe.slice(1), 2, 'L', 'indigo');
-
-      return {
-        key: meta.key,
-        title: meta.title,
-        accent: meta.accent,
-        logicId,
-        logicName,
-        targetDate: sched.targetDate,
-        targetDateLong: sched.targetDateLong,
-        drawTimeLabel: meta.drawTimeLabel,
-        windowLabel: meta.windowLabel,
-        status: sched.status,
-        statusLabel: sched.statusLabel,
-        countdownLabel: sched.countdownLabel,
-        latestDrawDate: bos.latestDrawDate ?? bos.lastDate,
-        latestDrawRaw: bos.latestDrawRaw ?? null,
-        headlineLabel: 'Top 5 Beban Bayar Terendah',
-        headlineValue: topSafe.join(' · ') || '-',
-        pairs,
-        primaryNumbers: topSafe,
-        secondaryLabel: 'Beban Tinggi (Hindari)',
-        secondaryNumbers: avoidHigh,
-        note: `Mode ${lpRes.mode === 'handle' ? 'Handle Nyata' : 'Proxy Crowd'} disesuaikan kuota ${meta.title}.`,
-        copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nAman (Beban Terendah): ${topSafe.join(', ')}\nHindari (Beban Tinggi): ${avoidHigh.join(', ')}`,
-      };
-    }
-
-    // 4. LOGIKA FUNNY (Strict 4D per Bos)
-    const fRes = result as FunnyLogicResult;
-    const focusKey = meta.key as FunnySourceKey;
-    const scopedSnap = dataset.funnySources?.[focusKey];
-    const perBosFunny = runFunnyLogic({
-      periode: dataset.monthLabel,
-      syncedAt: `${config.funnySyncedAt ?? dataset.lastUpdated}|${meta.key}|${sched.targetDate}|${bos.latestDrawRaw ?? ''}`,
-      sources: scopedSnap
-        ? {
-            ...dataset.funnySources,
-            [focusKey]: scopedSnap,
-          }
-        : dataset.funnySources ?? {},
-      lastResult: bos.latestDrawRaw?.replace(/\D/g, '').slice(-4) ?? fRes.lastResultAvoided,
-      totalUnitCap: config.totalBudgetUnits,
-      stopLossPct: config.stopLossPercent,
-    });
-    const code4D = assertFunnyOutput4D(perBosFunny.code4D);
-    const front2D = code4D.slice(0, 2);
-    const back2D = code4D.slice(2, 4);
+    const topSafe = rankedSafe.slice(0, 5).map((x) => x.tail2D);
+    const avoidHigh = lpRes.highestRiskTop5.slice(0, 4).map((x) => x.outcome.slice(-2));
+    const pairs = buildDistinctPairs(topSafe, topSafe.slice(1), 2, 'L', 'indigo');
 
     return {
       key: meta.key,
@@ -468,18 +416,14 @@ export function buildBosPredictions(params: {
       countdownLabel: sched.countdownLabel,
       latestDrawDate: bos.latestDrawDate ?? bos.lastDate,
       latestDrawRaw: bos.latestDrawRaw ?? null,
-      headlineLabel: 'Output Ketat 4D',
-      headlineValue: code4D,
-      pairs: [
-        { tag: 'DPN', value: front2D, tone: 'cyan' },
-        { tag: 'BLK', value: back2D, tone: 'amber' },
-      ],
-      primaryNumbers: perBosFunny.frontPool.slice(0, 4).map((x) => x.number),
-      secondaryLabel: 'Kandidat Belakang',
-      secondaryNumbers: perBosFunny.backPool.slice(0, 4).map((x) => x.number),
-      note: `Seed ${perBosFunny.seedHash} · hindari duplikasi ${perBosFunny.lastResultAvoided ?? 'keluaran terakhir'}.`,
-      // Kontrak salin logika funny ketat 4 digit
-      copyText: code4D,
+      headlineLabel: 'Top 5 Beban Bayar Terendah',
+      headlineValue: topSafe.join(' · ') || '-',
+      pairs,
+      primaryNumbers: topSafe,
+      secondaryLabel: 'Beban Tinggi (Hindari)',
+      secondaryNumbers: avoidHigh,
+      note: `Mode ${lpRes.mode === 'handle' ? 'Handle Nyata' : 'Proxy Crowd'} disesuaikan kuota ${meta.title}.`,
+      copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nAman (Beban Terendah): ${topSafe.join(', ')}\nHindari (Beban Tinggi): ${avoidHigh.join(', ')}`,
     };
   });
 }
@@ -488,9 +432,6 @@ export function formatAllBosCopyText(
   cards: BosPredictionCardData[],
   logicName: string
 ): string {
-  if (cards[0]?.logicId === 'logika_funny') {
-    return cards.map((c) => `${c.title} (${c.targetDate} ${c.drawTimeLabel}): ${c.headlineValue}`).join('\n');
-  }
   return [
     `=== HASIL PREDIKSI (${logicName}) ===`,
     ...cards.map((c) => c.copyText),

@@ -6,13 +6,12 @@ import {
   getCurrentWibClockLabel,
   type BosPredictionCardData,
 } from '../engines/bosPredictionBuilder';
-import type { PredixConfig, PredixDataset } from '../engines/types';
+import type { PredixDataset } from '../engines/types';
 
 interface BosPredictionPanelProps {
   logicId: string;
   logicName: string;
   dataset: PredixDataset;
-  config: PredixConfig;
   result: unknown;
   onNotify: (message: string, tone?: 'info' | 'error') => void;
 }
@@ -85,7 +84,6 @@ export function BosPredictionPanel({
   logicId,
   logicName,
   dataset,
-  config,
   result,
   onNotify,
 }: BosPredictionPanelProps) {
@@ -106,11 +104,10 @@ export function BosPredictionPanel({
         logicId,
         logicName,
         dataset,
-        config,
         result,
         nowMs,
       }),
-    [logicId, logicName, dataset, config, result, nowMs]
+    [logicId, logicName, dataset, result, nowMs]
   );
 
   async function handleCopyCard(card: BosPredictionCardData) {
@@ -118,11 +115,7 @@ export function BosPredictionPanel({
     if (ok) {
       setCopiedKey(card.key);
       window.setTimeout(() => setCopiedKey(null), 1600);
-      onNotify(
-        logicId === 'logika_funny'
-          ? `${card.title} disalin: ${card.copyText}`
-          : `Hasil prediksi ${card.title} (${card.targetDate}) disalin.`
-      );
+      onNotify(`Hasil prediksi ${card.title} (${card.targetDate}) disalin.`);
     } else {
       onNotify(`Gagal menyalin ${card.title}.`, 'error');
     }
@@ -138,8 +131,6 @@ export function BosPredictionPanel({
       onNotify('Gagal menyalin hasil 3 Bos.', 'error');
     }
   }
-
-  const isFunny = logicId === 'logika_funny';
 
   return (
     <section
@@ -233,13 +224,7 @@ export function BosPredictionPanel({
                   <div className="text-[10px] uppercase tracking-wider text-slate-400">
                     {card.headlineLabel}
                   </div>
-                  <div
-                    className={`mt-1 font-mono font-bold tabular-nums ${
-                      isFunny
-                        ? 'text-2xl tracking-[0.22em] text-amber-200'
-                        : `text-sm sm:text-base ${theme.headline}`
-                    }`}
-                  >
+                  <div className={`mt-1 font-mono font-bold tabular-nums text-sm sm:text-base ${theme.headline}`}>
                     {card.headlineValue}
                   </div>
                 </div>
@@ -264,9 +249,7 @@ export function BosPredictionPanel({
                 {/* Primary & Secondary Numbers */}
                 <div className="space-y-1.5 text-[11px]">
                   <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-slate-400 mr-0.5">
-                      {isFunny ? 'Depan:' : 'Utama:'}
-                    </span>
+                    <span className="text-slate-400 mr-0.5">Utama:</span>
                     {card.primaryNumbers.length > 0 ? (
                       card.primaryNumbers.map((n) => (
                         <span
@@ -313,7 +296,7 @@ export function BosPredictionPanel({
                   ) : (
                     <Copy className="h-3 w-3" aria-hidden="true" />
                   )}
-                  {isCopied ? 'Disalin' : isFunny ? 'Salin 4D' : 'Salin'}
+                  {isCopied ? 'Disalin' : 'Salin'}
                 </button>
               </div>
             </article>

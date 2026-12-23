@@ -18,6 +18,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'assets/panel1302-mark.png',
         ],
         manifest: {
           id: '/',
@@ -26,8 +27,8 @@ export default defineConfig(() => {
           short_name: 'Tabel303',
           description:
             'Panel data keluaran harian tabel303.com dan tabel Gaskan (HK Pools, HK Lotto, SDY) yang siap dipasang di Android.',
-          theme_color: '#080F1E',
-          background_color: '#080F1E',
+          theme_color: '#070C13',
+          background_color: '#070C13',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
