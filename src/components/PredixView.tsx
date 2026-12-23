@@ -50,6 +50,7 @@ import type {
   PredixSnapshot,
 } from '../engines/types';
 import type { ResultsPayload } from '../types';
+import { BosPredictionPanel } from './BosPredictionPanel';
 import { CrowdPanel } from './CrowdPanel';
 import { FunnyPanel } from './FunnyPanel';
 import { LowestPayoutPanel } from './LowestPayoutPanel';
@@ -932,6 +933,17 @@ export function PredixView({
                       {b.periodLabel} · {dateRange} ·{' '}
                       <span className="text-cyan-300 tabular-nums">{b.drawCount} hari</span>
                     </p>
+                    {b.latestDrawRaw && (
+                      <p className="mt-0.5 text-[11px] text-slate-300">
+                        Keluaran terbaru:{' '}
+                        <span className="font-mono font-semibold text-emerald-300 tabular-nums">
+                          {b.latestDrawRaw}
+                        </span>{' '}
+                        {b.latestDrawDate && (
+                          <span className="text-slate-400">({b.latestDrawDate})</span>
+                        )}
+                      </p>
+                    )}
                   </div>
                   {b.isPartial && (
                     <span className="rounded border border-amber-400/40 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-200">
@@ -1002,6 +1014,16 @@ export function PredixView({
             );
           })}
         </section>
+
+        {/* Menu Hasil Prediksi per Bos (otomatis menyesuaikan logika aktif, jam & tanggal WIB) */}
+        <BosPredictionPanel
+          logicId={activeEngine.id}
+          logicName={activeEngine.name}
+          dataset={activeDataset}
+          config={effectiveConfig}
+          result={rawDisplayedResult}
+          onNotify={onNotify}
+        />
 
         {isFunnyEngine && funnyResult ? (
           <FunnyPanel result={funnyResult} onCopyStrict4D={handleCopyStrictFunny4D} />

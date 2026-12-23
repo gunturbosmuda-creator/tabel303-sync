@@ -1,5 +1,6 @@
 import type { ResultsPayload } from '../types';
-import { BOS_LIST, calculateBosQuotas, type BosId } from '../utils/gaskanUtils';
+import { parseDateSortKey, isPendingValue } from '../utils/dataUtils';
+import { BOS_LIST, calculateBosQuotas, type BosId, type MonthCalculation } from '../utils/gaskanUtils';
 import type {
   FunnyQuotaStatus,
   FunnySourceKey,
@@ -9,6 +10,71 @@ import type {
   PredixDataset,
   PredixFrequencyItem,
 } from './types';
+
+function extractPairsFromRaw(raw: string): string[] {
+  const d = raw.replace(/\D/g, '');
+  if (d.length < 2) return [];
+  if (d.length === 2) return [d];
+  if (d.length === 3) return [d.slice(0, 2), d.slice(1, 3)];
+  const four = d.slice(-4);
+  return [four.slice(0, 2), four.slice(1, 3), four.slice(2, 4)];
+}
+
+function extractLatestDrawMeta(
+  payload: ResultsPayload,
+  categoryKey: string,
+  columnName: string
+): {
+  latestDrawDate: string | null;
+  latestDrawRaw: string | null;
+  latestPairs: string[];
+  recentPairs: string[];
+} {
+  const cat = payload.categories[categoryKey];
+  if (!cat) {
+    return { latestDrawDate: null, latestDrawRaw: null, latestPairs: [], recentPairs: [] };
+  }
+  const dateCol = cat.columns[0] ?? 'Tanggal';
+  const rows = cat.rows
+    .map((r) => ({
+      date: (r[dateCol] ?? '').trim(),
+      sortKey: parseDateSortKey(r[dateCol] ?? ''),
+      raw: (r[columnName] ?? '').trim(),
+    }))
+    .filter((x) => x.sortKey > 0 && !isPendingValue(x.raw) && x.raw.replace(/\D/g, '').length >= 2)
+    .sort((a, b) => b.sortKey - a.sortKey);
+
+  if (rows.length === 0) {
+    return { latestDrawDate: null, latestDrawRaw: null, latestPairs: [], recentPairs: [] };
+  }
+
+  const latest = rows[0];
+  const latestPairs = Array.from(new Set(extractPairsFromRaw(latest.raw)));
+  const recentSet = new Set<string>();
+  for (const r of rows.slice(0, 3)) {
+    for (const p of extractPairsFromRaw(r.raw)) recentSet.add(p);
+  }
+  return {
+    latestDrawDate: latest.date,
+    latestDrawRaw: latest.raw,
+    latestPairs,
+    recentPairs: Array.from(recentSet),
+  };
+}
+
+/**
+ * Memisahkan angka Hot Spot sesungguhnya (keluar >= 2x / habis-pinjam) agar daftar
+ * palingBanyak tidak kebanjiran 45–50 angka yang baru keluar 1x di akhir bulan.
+ * Jika masih awal bulan (belum ada angka >= 2x), ambil maks 12 angka teratas.
+ */
+function pickHotFrequencyItems(month: MonthCalculation): PredixFrequencyItem[] {
+  const multi = month.mostFrequent.filter((e) => e.usedCount >= 2);
+  const chosen = multi.length > 0 ? multi : month.mostFrequent.slice(0, 12);
+  return chosen.map((e) => ({
+    number: e.number,
+    count: e.usedCount,
+  }));
+}
 
 interface FunnySourceDef {
   key: FunnySourceKey;
@@ -95,6 +161,11 @@ export function buildFunnySourcesFromPayload(
       continue;
     }
 
+    const meta = extractLatestDrawMeta(
+      payload,
+      calc.bos.categoryKey,
+      calc.bos.columnName
+    );
     const quotas: Record<string, FunnyQuotaStatus> = {};
     for (const entry of month.entries) {
       quotas[entry.number] = QUOTA_STATUS_TO_COLOR[entry.status];
@@ -107,6 +178,8 @@ export function buildFunnySourcesFromPayload(
       firstDate: month.firstDate,
       lastDate: month.lastDate,
       drawCount: month.drawCount,
+      latestDrawRaw: meta.latestDrawRaw,
+      latestPairs: meta.latestPairs,
       quotas,
       counts: {
         putih: month.belumList.length,
@@ -114,10 +187,7 @@ export function buildFunnySourcesFromPayload(
         merah: month.habisList.length,
         kuning: month.pinjamList.length,
       },
-      hotSpots: month.mostFrequent.map((e) => ({
-        number: e.number,
-        count: e.usedCount,
-      })),
+      hotSpots: pickHotFrequencyItems(month),
       belum: month.belumList.map((e) => e.number),
       available: month.drawCount > 0,
     };
@@ -203,10 +273,8 @@ export function buildDatasetFromTabel303(
       );
     }
 
-    const palingBanyak: PredixFrequencyItem[] = month.mostFrequent.map((e) => ({
-      number: e.number,
-      count: e.usedCount,
-    }));
+    const palingBanyak = pickHotFrequencyItems(month);
+    const meta = extractLatestDrawMeta(payload, bosCfg.categoryKey, bosCfg.columnName);
 
     const isPartial = partialNotes.length > 0;
     if (isPartial) hasPartialWarning = true;
@@ -229,9 +297,13 @@ export function buildDatasetFromTabel303(
       belum: month.belumList.map((e) => e.number),
       declaredTotals: {
         sedikit: month.leastFrequentUsed.length,
-        palingBanyak: month.mostFrequent.length,
+        palingBanyak: palingBanyak.length,
         belum: month.belumList.length,
       },
+      latestDrawDate: meta.latestDrawDate,
+      latestDrawRaw: meta.latestDrawRaw,
+      latestPairs: meta.latestPairs,
+      recentPairs: meta.recentPairs,
       isPartial,
       partialNotes,
     };

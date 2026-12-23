@@ -289,10 +289,20 @@ export function runFunnyLogic(state: FunnySyncState): FunnyLogicResult {
   const periode = state.periode || 'Periode Aktif';
   const syncedAt = state.syncedAt || '';
 
+  const sourceFingerprint = sourcesUsed
+    .map((k) => {
+      const s = normalized[k];
+      return s
+        ? `${k}:${s.lastDate ?? ''}:${s.drawCount}:${s.latestDrawRaw ?? ''}:${s.counts.putih}/${s.counts.biru}/${s.counts.merah}/${s.counts.kuning}`
+        : k;
+    })
+    .join(';');
+
   const seedMaterial = [
     periode,
     syncedAt,
     sourcesUsed.join(','),
+    sourceFingerprint,
     lastResultAvoided ?? '',
     String(totalUnitCap),
     String(stopLossPct),

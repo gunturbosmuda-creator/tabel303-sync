@@ -260,12 +260,26 @@ function buildSplitPairs(
   return pairs;
 }
 
+function computeDailyDrawSeed(dataset: PredixDataset): number {
+  const material = STAGE_1_ORDER.map((k) => {
+    const b = dataset.bos[k];
+    return `${k}:${b.lastDate ?? ''}:${b.latestDrawRaw ?? ''}:${b.drawCount}:${b.counts.belum}`;
+  }).join('|');
+  let h = 2166136261;
+  for (let i = 0; i < material.length; i += 1) {
+    h ^= material.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) % 997 || 1;
+}
+
 function calculateHedge(
   dataset: PredixDataset,
   config: PredixConfig
 ): HedgeResult {
   const stage1 = computeStageSummary(dataset, 1, STAGE_1_ORDER, STAGE_1_WEIGHTS);
   const stage2 = computeStageSummary(dataset, 2, STAGE_2_ORDER, STAGE_2_WEIGHTS);
+  const dailySeed = computeDailyDrawSeed(dataset);
 
   const stage1AllSet = new Set(stage1.intersectionAllThree);
   const stage2AllSet = new Set(stage2.intersectionAllThree);
@@ -290,6 +304,9 @@ function calculateHedge(
     let stage1ColdScore = 0;
     let stage2ColdScore = 0;
 
+    let recencyScore = 0;
+    const latestBosHits: string[] = [];
+
     for (const bosKey of STAGE_1_ORDER) {
       const b = dataset.bos[bosKey];
       const hotMatch = b.palingBanyak.find((x) => x.number === num);
@@ -298,6 +315,12 @@ function calculateHedge(
         totalHotFreq += hotMatch.count;
         stage1HotScore += STAGE_1_WEIGHTS[bosKey] * hotMatch.count;
         stage2HotScore += STAGE_2_WEIGHTS[bosKey] * hotMatch.count;
+      }
+      if (b.latestPairs?.includes(num)) {
+        recencyScore += 6;
+        latestBosHits.push(BOS_SHORT_NAME[bosKey]);
+      } else if (b.recentPairs?.includes(num)) {
+        recencyScore += 3;
       }
       if (b.belum.includes(num)) {
         belumBosList.push(BOS_SHORT_NAME[bosKey]);
@@ -312,10 +335,11 @@ function calculateHedge(
     const isCrossHotCold = crossSet.has(num);
     const isAllThree = stage1AllSet.has(num) || stage2AllSet.has(num);
 
-    // Skor keramaian deterministik
+    // Skor keramaian deterministik (termasuk dorongan ringan dari keluaran harian terbaru)
     const crowdScore =
       hotBosList.length * 10 +
       totalHotFreq * 4 +
+      recencyScore +
       (isCrossHotCold ? 8 : 0) +
       (isAllThree && hotBosList.length > 0 ? 5 : 0);
 
@@ -325,12 +349,15 @@ function calculateHedge(
         ? belumBosList.length * 20 + stage1ColdScore * 2 + stage2ColdScore
         : 0;
 
-    // Tie-breaker tetap berbasis bobot tahap 1
+    // Tie-breaker tetap berbasis bobot tahap 1 + jejak keluaran harian
     const reasonParts: string[] = [];
     if (hotBosList.length > 0) {
       reasonParts.push(
         `Panas di ${hotBosList.map((h) => `${h.bos} (${h.count}×)`).join(', ')}`
       );
+    }
+    if (latestBosHits.length > 0) {
+      reasonParts.push(`Baru keluar hari ini (${latestBosHits.join(', ')})`);
     }
     if (belumBosList.length > 0) {
       reasonParts.push(`Belum di ${belumBosList.join(', ')}`);
@@ -361,6 +388,13 @@ function calculateHedge(
     });
   }
 
+  const dailyTieScore = (num: string): number => {
+    let x = dailySeed ^ (parseInt(num, 10) + 1) * 0x9e3779b1;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+    return (x ^ (x >>> 16)) >>> 0;
+  };
+
   // Hot Spot = semua angka yang ada di Paling Banyak (diutamakan irisan & frekuensi tertinggi)
   const hotSpots = rawEntries
     .filter((e) => e.hotBosList.length > 0 || e.isCrossHotCold)
@@ -369,12 +403,14 @@ function calculateHedge(
         b.crowdScore - a.crowdScore ||
         b.hotBosList.length - a.hotBosList.length ||
         b.stage1Weight - a.stage1Weight ||
+        dailyTieScore(a.number) - dailyTieScore(b.number) ||
         a.number.localeCompare(b.number)
     );
 
   const hotSpotSet = new Set(hotSpots.map((h) => h.number));
 
   // Kandidat sepi murni = bukan Hot Spot & konsisten Belum (diutamakan 3 bos -> 2 bos -> 1 bos)
+  // Tie-breaker memakai hash deterministik keluaran harian agar tidak terkunci di angka kecil 03/05/10
   const hedgeCandidates = rawEntries
     .filter((e) => !hotSpotSet.has(e.number) && e.belumBosList.length > 0)
     .sort(
@@ -382,6 +418,7 @@ function calculateHedge(
         b.belumBosList.length - a.belumBosList.length ||
         b.stage1Weight - a.stage1Weight ||
         b.stage2Weight - a.stage2Weight ||
+        dailyTieScore(a.number) - dailyTieScore(b.number) ||
         a.number.localeCompare(b.number)
     );
 

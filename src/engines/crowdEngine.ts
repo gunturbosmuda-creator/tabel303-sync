@@ -229,12 +229,26 @@ function buildCrowdReferencePairs(
   return pairs;
 }
 
+function computeDailyDrawSeed(dataset: PredixDataset): number {
+  const material = STAGE_1_ORDER.map((k) => {
+    const b = dataset.bos[k];
+    return `${k}:${b.lastDate ?? ''}:${b.latestDrawRaw ?? ''}:${b.drawCount}:${b.counts.belum}`;
+  }).join('|');
+  let h = 2166136261;
+  for (let i = 0; i < material.length; i += 1) {
+    h ^= material.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) % 997 || 1;
+}
+
 function calculateCrowd(
   dataset: PredixDataset,
   config: PredixConfig
 ): CrowdResult {
   const stage1 = computeStageSummary(dataset, 1, STAGE_1_ORDER, STAGE_1_WEIGHTS);
   const stage2 = computeStageSummary(dataset, 2, STAGE_2_ORDER, STAGE_2_WEIGHTS);
+  const dailySeed = computeDailyDrawSeed(dataset);
 
   // Hitung logika hedge pada dataset & config yang sama untuk badge perbandingan deterministik
   const hedgeBaseline = hedgeEngine.calculate(dataset, config);
@@ -267,6 +281,9 @@ function calculateCrowd(
     let sedikitScore = 0;
     let belumScore = 0;
 
+    let recencyScore = 0;
+    const latestHitBos: string[] = [];
+
     for (const bosKey of STAGE_1_ORDER) {
       const b = dataset.bos[bosKey];
       const hotMatch = b.palingBanyak.find((x) => x.number === num);
@@ -282,6 +299,13 @@ function calculateCrowd(
         hotFlagScore += 10;
         stage1Score += w1 * (hotMatch.count * 2 + 2);
         stage2Score += w2 * (hotMatch.count * 2 + 2);
+      }
+
+      if (b.latestPairs?.includes(num)) {
+        recencyScore += 6;
+        latestHitBos.push(BOS_SHORT_NAME[bosKey]);
+      } else if (b.recentPairs?.includes(num)) {
+        recencyScore += 3;
       }
 
       if (isSedikit) {
@@ -314,6 +338,7 @@ function calculateCrowd(
       frequencyScore +
       hotFlagScore +
       sedikitScore +
+      recencyScore +
       belumScore +
       intersectionBonus;
 
@@ -331,6 +356,9 @@ function calculateCrowd(
       reasonParts.push(
         `Paling Banyak di ${hotBosList.map((h) => `${h.bos} (${h.count}×)`).join(', ')}`
       );
+    }
+    if (latestHitBos.length > 0) {
+      reasonParts.push(`Keluar terbaru (${latestHitBos.join(', ')})`);
     }
     if (sedikitBosList.length > 0) {
       reasonParts.push(`Sedikit di ${sedikitBosList.join(', ')}`);
@@ -351,6 +379,7 @@ function calculateCrowd(
       `Freq:${frequencyScore}`,
       `Hot:${hotFlagScore}`,
       `Sedikit:${sedikitScore}`,
+      `Terbaru:${recencyScore}`,
       `Belum:${belumScore}`,
       `BonusIrisan:${intersectionBonus}`,
     ];
@@ -383,7 +412,14 @@ function calculateCrowd(
     });
   }
 
-  // Tie-breaker arah tetap (Tahap 1 -> Tahap 2 -> Multi-bos -> Freq -> Angka naik)
+  const dailyTieScore = (num: string): number => {
+    let x = dailySeed ^ (parseInt(num, 10) + 1) * 0x9e3779b1;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+    return (x ^ (x >>> 16)) >>> 0;
+  };
+
+  // Tie-breaker arah tetap (Tahap 1 -> Tahap 2 -> Multi-bos -> Freq -> hash harian -> Angka naik)
   const rankedPositive = rawEntries
     .filter((e) => e.crowdScore > 0)
     .sort(
@@ -393,6 +429,7 @@ function calculateCrowd(
         b.stage2Score - a.stage2Score ||
         b.hotBosList.length - a.hotBosList.length ||
         b.totalHotFreq - a.totalHotFreq ||
+        dailyTieScore(a.number) - dailyTieScore(b.number) ||
         a.number.localeCompare(b.number)
     );
 

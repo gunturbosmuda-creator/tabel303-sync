@@ -26,6 +26,10 @@ export interface PredixBosInput {
     palingBanyak?: number;
     belum?: number;
   };
+  latestDrawDate?: string | null;
+  latestDrawRaw?: string | null;
+  latestPairs?: string[];
+  recentPairs?: string[];
   isPartial: boolean;
   partialNotes: string[];
 }
@@ -47,6 +51,8 @@ export interface FunnySourceSnapshot {
   firstDate: string | null;
   lastDate: string | null;
   drawCount: number;
+  latestDrawRaw?: string | null;
+  latestPairs?: string[];
   quotas: Record<string, FunnyQuotaStatus>; // "00" .. "99"
   counts: {
     putih: number;
