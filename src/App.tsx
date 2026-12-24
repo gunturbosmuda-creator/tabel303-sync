@@ -116,7 +116,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  // Sinkronisasi otomatis data terbaru dari GitHub saat dibuka & setiap 2 menit saat tab aktif
+  // Sinkronisasi otomatis data terbaru dari GitHub saat dibuka, saat kembali online, & setiap 30 detik saat tab aktif
   useEffect(() => {
     let cancelled = false;
 
@@ -143,16 +143,18 @@ export default function App() {
     };
 
     pullLatest();
-    const interval = window.setInterval(pullLatest, 120_000);
+    const interval = window.setInterval(pullLatest, 30_000);
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') pullLatest();
     };
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', pullLatest);
 
     return () => {
       cancelled = true;
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', pullLatest);
     };
   }, [savedUrl, savedToken]);
 
