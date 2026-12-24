@@ -1,8 +1,8 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2026-12-24 17:54:35 WIB",
-  "last_updated_iso": "2026-12-24T17:54:35.729388+07:00",
+  "last_updated": "2026-12-24 18:35:50 WIB",
+  "last_updated_iso": "2026-12-24T18:35:50.928540+07:00",
   "total_categories": 6,
   "total_rows": 190,
   "categories": {
@@ -406,8 +406,8 @@
       "rows": [
         {
           "Tanggal": "24-12-2026",
-          "SGP": "-",
-          "SGP 4D": "-"
+          "SGP": "8971",
+          "SGP 4D": "7043"
         },
         {
           "Tanggal": "23-12-2026",
