@@ -24,8 +24,11 @@ import type { DataSourceOrigin, NavSection, ResultsPayload } from './types';
 import {
   downloadRepoZip,
   ensureSdyLottoCategory,
+  fetchLiveResultsFromApi,
   fetchResultsFromUrl,
+  mergeLiveOverlay,
   validateResultsPayload,
+  type LiveOverlayPayload,
 } from './utils/dataUtils';
 
 const CACHE_DATA_KEY = 'tabel303_cached_results_v1';
@@ -104,11 +107,12 @@ export default function App() {
   });
 
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [liveOverlay, setLiveOverlay] = useState<LiveOverlayPayload | null>(null);
 
-  const effectivePayload = useMemo(
-    () => ensureSdyLottoCategory(payload),
-    [payload]
-  );
+  const effectivePayload = useMemo(() => {
+    const withSeed = ensureSdyLottoCategory(payload);
+    return liveOverlay ? mergeLiveOverlay(withSeed, liveOverlay) : withSeed;
+  }, [payload, liveOverlay]);
 
   useEffect(() => {
     if (!toast) return;
@@ -116,15 +120,23 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  // Sinkronisasi otomatis data terbaru dari GitHub saat dibuka, saat kembali online, & setiap 30 detik saat tab aktif
+  // Sinkronisasi otomatis data terbaru dari GitHub + live overlay (/api/live-results)
+  // saat dibuka, saat tab aktif kembali, saat koneksi pulih, & setiap 30 detik.
   useEffect(() => {
     let cancelled = false;
 
     const pullLatest = () => {
-      if (!savedUrl) return;
       if (typeof navigator !== 'undefined' && !navigator.onLine) return;
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
 
+      // 1. Live overlay langsung dari lotto.pink / hksgpsdy / gglive / hklotto (real-time)
+      fetchLiveResultsFromApi().then((overlay) => {
+        if (cancelled || !overlay) return;
+        setLiveOverlay(overlay);
+      });
+
+      // 2. Sinkronisasi arsip penuh dari GitHub raw
+      if (!savedUrl) return;
       fetchResultsFromUrl(savedUrl, savedToken)
         .then((fresh) => {
           if (cancelled) return;
@@ -174,15 +186,24 @@ export default function App() {
   }
 
   async function handleRefreshFromGitHubPayload(): Promise<ResultsPayload | null> {
-    if (!savedUrl) return null;
     if (typeof navigator !== 'undefined' && !navigator.onLine) return null;
-    try {
-      const fresh = await fetchResultsFromUrl(savedUrl, savedToken);
-      handleUpdatePayload(fresh, 'github');
-      return fresh;
-    } catch {
-      return null;
+    const [freshResult, overlayResult] = await Promise.all([
+      savedUrl ? fetchResultsFromUrl(savedUrl, savedToken).catch(() => null) : Promise.resolve(null),
+      fetchLiveResultsFromApi(),
+    ]);
+    if (overlayResult) {
+      setLiveOverlay(overlayResult);
     }
+    if (freshResult) {
+      handleUpdatePayload(freshResult, 'github');
+      const withSeed = ensureSdyLottoCategory(freshResult);
+      return overlayResult ? mergeLiveOverlay(withSeed, overlayResult) : withSeed;
+    }
+    if (overlayResult) {
+      const withSeed = ensureSdyLottoCategory(payload);
+      return mergeLiveOverlay(withSeed, overlayResult);
+    }
+    return null;
   }
 
   async function handleRefreshFromGitHub(): Promise<boolean> {
@@ -290,7 +311,7 @@ export default function App() {
           {/* Zone 3: Subtle HUD Date Chip */}
           <div className="hidden sm:flex items-center gap-2 shrink-0 text-[11px] font-mono tabular-nums">
             <span className="rounded-md border border-cyan-400/25 bg-cyan-500/[0.06] px-2.5 py-1 text-cyan-200">
-              {payload.last_updated}
+              {effectivePayload.last_updated}
             </span>
           </div>
         </div>

@@ -69,6 +69,129 @@ export function ensureSdyLottoCategory(payload: ResultsPayload): ResultsPayload 
   };
 }
 
+export interface LiveOverlayPayload {
+  fetched_at_wib: string;
+  sources?: string[];
+  categories: Record<string, CategoryData>;
+}
+
+/**
+ * Menggabungkan hasil live dari /api/live-results (lotto.pink, tabelboijihengheng,
+ * gglive.site, rankcrack HK Lotto) di atas data GitHub results.json agar angka
+ * keluaran terbaru langsung muncul dalam hitungan detik tanpa menunggu antrean cron.
+ */
+export function mergeLiveOverlay(
+  base: ResultsPayload,
+  overlay: LiveOverlayPayload
+): ResultsPayload {
+  if (!overlay || !overlay.categories || Object.keys(overlay.categories).length === 0) {
+    return base;
+  }
+
+  let anyChanged = false;
+  const nextCategories: Record<string, CategoryData> = { ...base.categories };
+
+  for (const [catKey, incoming] of Object.entries(overlay.categories)) {
+    if (!incoming || !Array.isArray(incoming.rows) || incoming.rows.length === 0) {
+      continue;
+    }
+
+    const existing = nextCategories[catKey];
+    if (!existing || !Array.isArray(existing.rows) || existing.rows.length === 0) {
+      nextCategories[catKey] = {
+        label: incoming.label,
+        columns: incoming.columns,
+        rows: incoming.rows
+          .slice()
+          .sort(
+            (a, b) =>
+              parseDateSortKey(b[incoming.columns[0] ?? 'Tanggal'] ?? '') -
+              parseDateSortKey(a[incoming.columns[0] ?? 'Tanggal'] ?? '')
+          ),
+      };
+      anyChanged = true;
+      continue;
+    }
+
+    const dateCol = existing.columns[0] ?? 'Tanggal';
+    const combinedCols = [...existing.columns];
+    for (const c of incoming.columns) {
+      if (!combinedCols.includes(c)) combinedCols.push(c);
+    }
+
+    const byDate = new Map<string, Record<string, string>>();
+    for (const row of existing.rows) {
+      const d = (row[dateCol] ?? row.Tanggal ?? '').trim();
+      if (d) byDate.set(d, { ...row });
+    }
+
+    let catChanged = false;
+    const inDateCol = incoming.columns[0] ?? 'Tanggal';
+    for (const inRow of incoming.rows) {
+      const d = (inRow[inDateCol] ?? inRow.Tanggal ?? '').trim();
+      if (!d) continue;
+      const cur = byDate.get(d);
+      if (!cur) {
+        const entry: Record<string, string> = {};
+        for (const col of combinedCols) {
+          entry[col] = col === dateCol ? d : (inRow[col] ?? '-');
+        }
+        byDate.set(d, entry);
+        catChanged = true;
+      } else {
+        for (const col of combinedCols.slice(1)) {
+          const nextVal = (inRow[col] ?? '').trim();
+          const curVal = (cur[col] ?? '').trim();
+          if (isPendingValue(curVal) && !isPendingValue(nextVal)) {
+            cur[col] = nextVal;
+            catChanged = true;
+          }
+        }
+      }
+    }
+
+    if (catChanged) {
+      nextCategories[catKey] = {
+        ...existing,
+        columns: combinedCols,
+        rows: Array.from(byDate.values()).sort(
+          (a, b) =>
+            parseDateSortKey(b[dateCol] ?? b.Tanggal ?? '') -
+            parseDateSortKey(a[dateCol] ?? a.Tanggal ?? '')
+        ),
+      };
+      anyChanged = true;
+    }
+  }
+
+  if (!anyChanged) {
+    return base;
+  }
+
+  return {
+    ...base,
+    last_updated: overlay.fetched_at_wib || base.last_updated,
+    categories: nextCategories,
+    total_categories: Object.keys(nextCategories).length,
+    total_rows: Object.values(nextCategories).reduce((sum, cat) => sum + cat.rows.length, 0),
+  };
+}
+
+export async function fetchLiveResultsFromApi(): Promise<LiveOverlayPayload | null> {
+  try {
+    const resp = await fetch(`/api/live-results?_=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as LiveOverlayPayload;
+    if (!data || typeof data !== 'object' || !data.categories) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 export function parseDateSortKey(dateStr: string): number {
   const trimmed = dateStr.trim();
   const dmy = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
