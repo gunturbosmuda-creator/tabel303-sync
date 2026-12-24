@@ -17,7 +17,7 @@ const SYSTEM_INSTRUCTION_BASE = [
   'Aturan ketat:',
   '1. Selalu rujuk angka, tanggal, jam rilis WIB, status kuota Gaskan, dan hasil prediksi Predix (2D/3D/4D) persis sesuai KONTEKS_WEB.',
   '2. Jika suatu angka, tanggal, atau informasi tidak ada di KONTEKS_WEB, katakan jujur bahwa data tersebut belum tersedia — jangan mengarang angka.',
-  '3. Gunakan format rapi (poin singkat, bold seperlunya, tanpa tabel markdown rumit agar nyaman dibaca di HP).',
+  '3. Jawab langsung, padat, dan rapi (poin singkat, bold seperlunya, tanpa tabel markdown rumit agar cepat dibaca di HP).',
   '4. Saat pengguna bertanya soal kepastian keluaran angka, jelaskan singkat bahwa prediksi bersifat analisis statistik/probabilitas dari riwayat data.',
   '5. Kamu juga boleh menjelaskan cara pakai menu Panel Data, Gaskan, Predix (3 logika: Hedge, Crowd, Lowest Payout), Racik, Erek-Erek, dan sinkronisasi live /api/live-results.',
 ].join('\n');
@@ -50,15 +50,15 @@ export async function runAiChat(body: AiChatRequestBody): Promise<string> {
     ? `${SYSTEM_INSTRUCTION_BASE}\n\n=== KONTEKS_WEB (DATA LIVE SAAT INI) ===\n${contextText}`
     : SYSTEM_INSTRUCTION_BASE;
 
-  // Bangun riwayat percakapan stateless (maks 8 pesan terakhir)
-  const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+  // Bangun riwayat percakapan stateless (maks 6 pesan terakhir agar respons cepat)
+  const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
   const inputSteps: Array<
     | { type: 'user_input'; content: Array<{ type: 'text'; text: string }> }
     | { type: 'model_output'; content: Array<{ type: 'text'; text: string }> }
   > = [];
 
   for (const turn of history) {
-    const clean = (turn.text ?? '').trim().slice(0, 1500);
+    const clean = (turn.text ?? '').trim().slice(0, 1000);
     if (!clean) continue;
     if (turn.role === 'user') {
       inputSteps.push({
@@ -79,11 +79,11 @@ export async function runAiChat(body: AiChatRequestBody): Promise<string> {
   });
 
   const interaction = await ai.interactions.create({
-    model: 'gemini-helium',
+    model: 'gemini-3.5-flash-lite',
     input: inputSteps.length === 1 ? userMessage : inputSteps,
     system_instruction: systemInstruction,
     generation_config: {
-      thinking_level: 'low',
+      thinking_level: 'minimal',
     },
     store: false,
   });
