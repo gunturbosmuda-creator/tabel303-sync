@@ -5,6 +5,7 @@ import {
   formatAllBosCopyText,
   getCurrentWibClockLabel,
   type BosPredictionCardData,
+  type PredixMarketKey,
 } from '../engines/bosPredictionBuilder';
 import type { PredixDataset } from '../engines/types';
 
@@ -17,6 +18,22 @@ interface BosPredictionPanelProps {
 }
 
 function accentClasses(accent: BosPredictionCardData['accent']) {
+  if (accent === 'sky') {
+    return {
+      border: 'border-sky-400/35 bg-sky-500/[0.06]',
+      title: 'text-sky-200',
+      badge: 'border-sky-400/40 bg-sky-500/20 text-sky-100',
+      headline: 'text-sky-100',
+    };
+  }
+  if (accent === 'indigo') {
+    return {
+      border: 'border-indigo-400/35 bg-indigo-500/[0.06]',
+      title: 'text-indigo-200',
+      badge: 'border-indigo-400/40 bg-indigo-500/20 text-indigo-100',
+      headline: 'text-indigo-100',
+    };
+  }
   if (accent === 'amber') {
     return {
       border: 'border-amber-400/35 bg-amber-500/[0.06]',
@@ -90,6 +107,7 @@ export function BosPredictionPanel({
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [digitFilter, setDigitFilter] = useState<'all' | '2D' | '3D' | '4D'>('all');
+  const [marketFilter, setMarketFilter] = useState<'all' | PredixMarketKey>('all');
 
   // Perbarui jam WIB & hitung mundur setiap 30 detik
   useEffect(() => {
@@ -111,6 +129,11 @@ export function BosPredictionPanel({
     [logicId, logicName, dataset, result, nowMs]
   );
 
+  const visibleCards = useMemo(
+    () => (marketFilter === 'all' ? cards : cards.filter((c) => c.key === marketFilter)),
+    [cards, marketFilter]
+  );
+
   async function handleCopyCard(card: BosPredictionCardData) {
     const ok = await copyText(card.copyText);
     if (ok) {
@@ -127,15 +150,15 @@ export function BosPredictionPanel({
     if (ok) {
       setCopiedKey('all');
       window.setTimeout(() => setCopiedKey(null), 1600);
-      onNotify(`Hasil prediksi 3 Bos (${logicName}) berhasil disalin.`);
+      onNotify(`Hasil prediksi ${cards.length} Pasaran (${logicName}) berhasil disalin.`);
     } else {
-      onNotify('Gagal menyalin hasil 3 Bos.', 'error');
+      onNotify(`Gagal menyalin hasil ${cards.length} Pasaran.`, 'error');
     }
   }
 
   return (
     <section
-      aria-label={`Hasil Prediksi per Bos (${logicName})`}
+      aria-label={`Hasil Prediksi per Pasaran (${logicName})`}
       className="rounded-xl border border-white/15 bg-[#0B1220]/70 p-4 backdrop-blur-md space-y-3.5"
     >
       {/* Header */}
@@ -144,7 +167,7 @@ export function BosPredictionPanel({
           <div className="flex flex-wrap items-center gap-2">
             <Sparkles className="h-4 w-4 text-cyan-300" aria-hidden="true" />
             <h2 className="text-sm sm:text-base font-bold text-white">
-              Hasil Prediksi · 3 Bos ({logicName})
+              Hasil Prediksi · {cards.length} Pasaran ({logicName})
             </h2>
             <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-slate-200 tabular-nums">
               <Clock className="h-3 w-3 text-cyan-300" aria-hidden="true" />
@@ -152,7 +175,7 @@ export function BosPredictionPanel({
             </span>
           </div>
           <p className="text-[11px] text-slate-400">
-            Tanggal &amp; jam rilis otomatis menyesuaikan waktu Asia/Jakarta (WIB) serta keluaran resmi terakhir masing-masing Bos (100% deterministik).
+            Tanggal &amp; jam rilis otomatis menyesuaikan waktu Asia/Jakarta (WIB) serta keluaran resmi terakhir masing-masing pasaran (100% deterministik).
           </p>
         </div>
 
@@ -191,14 +214,58 @@ export function BosPredictionPanel({
             ) : (
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {copiedKey === 'all' ? 'Tersalin' : 'Salin Semua (3 Bos)'}
+            {copiedKey === 'all' ? 'Tersalin' : `Salin Semua (${cards.length} Pasaran)`}
           </button>
         </div>
       </div>
 
-      {/* 3 Bos Sections */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {cards.map((card) => {
+      {/* Filter Pasaran (selaras dengan tab Panel Data) */}
+      <div
+        role="tablist"
+        aria-label="Filter pasaran Predix"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={marketFilter === 'all'}
+          onClick={() => setMarketFilter('all')}
+          className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold tracking-wide transition-colors cursor-pointer ${
+            marketFilter === 'all'
+              ? 'border-cyan-400/60 bg-gradient-to-r from-cyan-500/25 to-amber-500/15 text-white'
+              : 'border-white/10 bg-[#0D1626]/70 text-slate-300 hover:border-white/25 hover:text-white'
+          }`}
+        >
+          SEMUA ({cards.length})
+        </button>
+        {cards.map((c) => {
+          const active = marketFilter === c.key;
+          return (
+            <button
+              key={c.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setMarketFilter(c.key)}
+              className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold tracking-wide transition-colors cursor-pointer ${
+                active
+                  ? 'border-cyan-400/60 bg-gradient-to-r from-cyan-500/25 to-amber-500/15 text-white'
+                  : 'border-white/10 bg-[#0D1626]/70 text-slate-300 hover:border-white/25 hover:text-white'
+              }`}
+            >
+              {c.tabLabel}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Pasaran Cards */}
+      <div
+        className={`grid grid-cols-1 gap-3 ${
+          visibleCards.length === 1 ? 'max-w-xl' : 'md:grid-cols-2 xl:grid-cols-3'
+        }`}
+      >
+        {visibleCards.map((card) => {
           const theme = accentClasses(card.accent);
           const isCopied = copiedKey === card.key;
           return (

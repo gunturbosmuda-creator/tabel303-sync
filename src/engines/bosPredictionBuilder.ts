@@ -2,10 +2,14 @@ import type { CrowdResult } from './crowdEngine';
 import type { HedgeResult } from './hedgeEngine';
 import type { LowestPayoutResult } from './lowestPayoutEngine';
 import type {
+  PredixBosInput,
   PredixBosKey,
   PredixConfig,
   PredixDataset,
 } from './types';
+
+export type PredixMarketKey = PredixBosKey | 'sdy_lotto' | 'sgp';
+export type PredixMarketAccent = 'cyan' | 'sky' | 'indigo' | 'amber' | 'emerald';
 
 export interface BosScheduleMeta {
   key: PredixBosKey;
@@ -17,10 +21,21 @@ export interface BosScheduleMeta {
   accent: 'cyan' | 'amber' | 'emerald';
 }
 
+export interface PredixMarketScheduleMeta {
+  key: PredixMarketKey;
+  title: string;
+  tabLabel: string;
+  drawHour: number;
+  drawMinute: number;
+  drawTimeLabel: string;
+  windowLabel: string;
+  accent: PredixMarketAccent;
+}
+
 export const BOS_SCHEDULES: BosScheduleMeta[] = [
   {
     key: 'sdy',
-    title: 'Bos SDY Lotto',
+    title: 'Bos SDY Pools',
     drawHour: 13,
     drawMinute: 50,
     drawTimeLabel: '13.50 WIB',
@@ -47,10 +62,86 @@ export const BOS_SCHEDULES: BosScheduleMeta[] = [
   },
 ];
 
+export const PREDIX_MARKET_SCHEDULES: PredixMarketScheduleMeta[] = [
+  {
+    key: 'sdy',
+    title: 'Bos SDY Pools',
+    tabLabel: 'SDY POOLS',
+    drawHour: 13,
+    drawMinute: 50,
+    drawTimeLabel: '13.50 WIB',
+    windowLabel: '13.50 – 15.05 WIB',
+    accent: 'cyan',
+  },
+  {
+    key: 'sdy_lotto',
+    title: 'SDY Lotto',
+    tabLabel: 'SDY LOTTO',
+    drawHour: 13,
+    drawMinute: 50,
+    drawTimeLabel: '13.50 WIB',
+    windowLabel: '13.50 – 15.05 WIB',
+    accent: 'sky',
+  },
+  {
+    key: 'sgp',
+    title: 'SGP',
+    tabLabel: 'SGP',
+    drawHour: 17,
+    drawMinute: 45,
+    drawTimeLabel: '17.45 WIB',
+    windowLabel: '17.05 – 18.15 WIB',
+    accent: 'indigo',
+  },
+  {
+    key: 'lotto',
+    title: 'Bos HK Lotto',
+    tabLabel: 'HK LOTTO',
+    drawHour: 23,
+    drawMinute: 0,
+    drawTimeLabel: '23.00 WIB',
+    windowLabel: '22.55 – 00.10 WIB',
+    accent: 'amber',
+  },
+  {
+    key: 'pools',
+    title: 'Bos HK Pools',
+    tabLabel: 'HK POOLS',
+    drawHour: 23,
+    drawMinute: 0,
+    drawTimeLabel: '23.00 WIB',
+    windowLabel: '22.55 – 00.10 WIB',
+    accent: 'emerald',
+  },
+];
+
+export interface PredixMarketSummary {
+  key: PredixMarketKey;
+  tabLabel: string;
+  name: string;
+  periodLabel: string;
+  firstDate: string | null;
+  lastDate: string | null;
+  drawCount: number;
+  counts: {
+    belum: number;
+    sisa: number;
+    habis: number;
+    pinjam: number;
+  };
+  palingBanyak: Array<{ number: string; count: number }>;
+  sedikit: string[];
+  belum: string[];
+  latestDrawDate: string | null;
+  latestDrawRaw: string | null;
+  isPartial: boolean;
+}
+
 export interface BosPredictionCardData {
-  key: PredixBosKey;
+  key: PredixMarketKey;
+  tabLabel: string;
   title: string;
-  accent: 'cyan' | 'amber' | 'emerald';
+  accent: PredixMarketAccent;
   logicId: string;
   logicName: string;
   targetDate: string; // DD-MM-YYYY
@@ -165,7 +256,7 @@ function addDays(y: number, m: number, d: number, delta: number): { y: number; m
 }
 
 function resolveScheduleInfo(
-  meta: BosScheduleMeta,
+  meta: Pick<PredixMarketScheduleMeta, 'drawHour' | 'drawMinute'>,
   latestDrawDate: string | null | undefined,
   nowMs: number
 ): {
@@ -351,6 +442,90 @@ function build3DAnd4D(params: {
   return { pred3D, pred4D };
 }
 
+function resolvePredixMarketInput(
+  dataset: PredixDataset,
+  key: PredixMarketKey
+): Omit<PredixBosInput, 'id'> {
+  // Tiga Bos utama tetap menggunakan dataset.bos asli tanpa perubahan apa pun.
+  if (key === 'sdy' || key === 'lotto' || key === 'pools') {
+    return dataset.bos[key];
+  }
+
+  const snap = dataset.funnySources?.[key];
+  if (!snap || !snap.available) {
+    return {
+      name: key === 'sdy_lotto' ? 'SDY Lotto' : 'SGP',
+      periodLabel: dataset.monthLabel,
+      firstDate: null,
+      lastDate: null,
+      drawCount: 0,
+      counts: { belum: 0, sisa: 0, habis: 0, pinjam: 0 },
+      sedikit: [],
+      palingBanyak: [],
+      belum: [],
+      latestDrawDate: null,
+      latestDrawRaw: null,
+      latestPairs: [],
+      recentPairs: [],
+      isPartial: true,
+      partialNotes: [`Data pasaran ${key === 'sdy_lotto' ? 'SDY Lotto' : 'SGP'} belum tersedia pada dataset ini.`],
+    };
+  }
+
+  const sedikitFallback = Object.entries(snap.quotas)
+    .filter(([, color]) => color === 'biru')
+    .map(([num]) => num)
+    .sort((a, b) => a.localeCompare(b));
+
+  return {
+    name: snap.label,
+    periodLabel: snap.periodLabel || dataset.monthLabel,
+    firstDate: snap.firstDate,
+    lastDate: snap.lastDate,
+    drawCount: snap.drawCount,
+    counts: {
+      belum: snap.counts.putih,
+      sisa: snap.counts.biru,
+      habis: snap.counts.merah,
+      pinjam: snap.counts.kuning,
+    },
+    sedikit: snap.sedikit && snap.sedikit.length > 0 ? snap.sedikit : sedikitFallback,
+    palingBanyak: snap.hotSpots,
+    belum: snap.belum,
+    latestDrawDate: snap.latestDrawDate ?? snap.lastDate,
+    latestDrawRaw: snap.latestDrawRaw ?? null,
+    latestPairs: snap.latestPairs ?? [],
+    recentPairs: snap.latestPairs ?? [],
+    isPartial: snap.drawCount < 5,
+    partialNotes:
+      snap.drawCount < 5
+        ? [`Baru ada ${snap.drawCount} hari keluaran pada ${snap.periodLabel}.`]
+        : [],
+  };
+}
+
+export function getPredixMarketSummaries(dataset: PredixDataset): PredixMarketSummary[] {
+  return PREDIX_MARKET_SCHEDULES.map((meta) => {
+    const input = resolvePredixMarketInput(dataset, meta.key);
+    return {
+      key: meta.key,
+      tabLabel: meta.tabLabel,
+      name: input.name,
+      periodLabel: input.periodLabel,
+      firstDate: input.firstDate,
+      lastDate: input.lastDate,
+      drawCount: input.drawCount,
+      counts: input.counts,
+      palingBanyak: input.palingBanyak,
+      sedikit: input.sedikit,
+      belum: input.belum,
+      latestDrawDate: input.latestDrawDate ?? input.lastDate,
+      latestDrawRaw: input.latestDrawRaw ?? null,
+      isPartial: input.isPartial,
+    };
+  });
+}
+
 export function buildBosPredictions(params: {
   logicId: string;
   logicName: string;
@@ -361,8 +536,8 @@ export function buildBosPredictions(params: {
   const { logicId, logicName, dataset, result } = params;
   const nowMs = params.nowMs ?? Date.now();
 
-  return BOS_SCHEDULES.map((meta) => {
-    const bos = dataset.bos[meta.key];
+  return PREDIX_MARKET_SCHEDULES.map((meta) => {
+    const bos = resolvePredixMarketInput(dataset, meta.key);
     const sched = resolveScheduleInfo(meta, bos.latestDrawDate ?? bos.lastDate, nowMs);
     const seed = hashBosSeed(
       `${logicId}|${meta.key}|${sched.targetDate}|${bos.latestDrawRaw ?? ''}|${bos.drawCount}|${bos.counts.belum}|${dataset.lastUpdated}`
@@ -402,6 +577,7 @@ export function buildBosPredictions(params: {
 
       return {
         key: meta.key,
+        tabLabel: meta.tabLabel,
         title: meta.title,
         accent: meta.accent,
         logicId,
@@ -454,6 +630,7 @@ export function buildBosPredictions(params: {
 
       return {
         key: meta.key,
+        tabLabel: meta.tabLabel,
         title: meta.title,
         accent: meta.accent,
         logicId,
@@ -509,6 +686,7 @@ export function buildBosPredictions(params: {
 
     return {
       key: meta.key,
+      tabLabel: meta.tabLabel,
       title: meta.title,
       accent: meta.accent,
       logicId,

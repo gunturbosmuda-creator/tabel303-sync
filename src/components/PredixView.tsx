@@ -48,6 +48,7 @@ import type {
   PredixSnapshot,
 } from '../engines/types';
 import type { ResultsPayload } from '../types';
+import { getPredixMarketSummaries } from '../engines/bosPredictionBuilder';
 import { BosPredictionPanel } from './BosPredictionPanel';
 import { CrowdPanel } from './CrowdPanel';
 import { LowestPayoutPanel } from './LowestPayoutPanel';
@@ -837,17 +838,19 @@ export function PredixView({
           </div>
         )}
 
-        {/* 3 Bos Dynamic Data Summary */}
-        <section aria-label="Ringkasan Sumber Tiga Bos" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          {(['sdy', 'lotto', 'pools'] as const).map((bosKey) => {
-            const b = activeDataset.bos[bosKey];
+        {/* 5 Pasaran Dynamic Data Summary (selaras dengan Panel Data) */}
+        <section
+          aria-label="Ringkasan Sumber Lima Pasaran"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {getPredixMarketSummaries(activeDataset).map((b) => {
             const dateRange =
               b.firstDate && b.lastDate
                 ? `${b.firstDate} s.d. ${b.lastDate}`
                 : 'Belum ada rentang';
             return (
               <div
-                key={bosKey}
+                key={b.key}
                 className="rounded-xl border border-white/10 bg-white/[0.05] p-3.5 backdrop-blur-md space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">

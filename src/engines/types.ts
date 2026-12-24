@@ -39,6 +39,7 @@ export type FunnySourceKey =
   | 'pools'
   | 'sgp'
   | 'sdy'
+  | 'sdy_lotto'
   | 'sdy_6d'
   | 'hk_6d';
 
@@ -51,6 +52,7 @@ export interface FunnySourceSnapshot {
   firstDate: string | null;
   lastDate: string | null;
   drawCount: number;
+  latestDrawDate?: string | null;
   latestDrawRaw?: string | null;
   latestPairs?: string[];
   quotas: Record<string, FunnyQuotaStatus>; // "00" .. "99"
@@ -61,6 +63,7 @@ export interface FunnySourceSnapshot {
     kuning: number;
   };
   hotSpots: PredixFrequencyItem[];
+  sedikit?: string[];
   belum: string[];
   available: boolean;
 }

@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { SDY_LOTTO_FALLBACK_CATEGORY } from '../data/sdyLottoSeed';
 import type { CategoryData, RepoFile, ResultsPayload } from '../types';
 
 const PENDING_VALUES = new Set(['', '-', '–', '—', 'n/a', 'null', 'none', 'pending']);
@@ -6,6 +7,66 @@ const PENDING_VALUES = new Set(['', '-', '–', '—', 'n/a', 'null', 'none', 'p
 export function isPendingValue(value: string | undefined | null): boolean {
   if (value == null) return true;
   return PENDING_VALUES.has(value.trim().toLowerCase());
+}
+
+/**
+ * Pastikan kategori 'sdy-lotto' selalu tersedia lengkap di UI meski GitHub
+ * results.json belum berisi 'sdy-lotto' atau baru punya sebagian tanggal.
+ * Nilai live non-kosong dari results.json selalu diprioritaskan tanpa ditimpa.
+ */
+export function ensureSdyLottoCategory(payload: ResultsPayload): ResultsPayload {
+  const existing = payload.categories['sdy-lotto'];
+  let nextSdyLotto: CategoryData;
+
+  if (!existing || !Array.isArray(existing.rows) || existing.rows.length === 0) {
+    nextSdyLotto = SDY_LOTTO_FALLBACK_CATEGORY;
+  } else {
+    const dateCol = existing.columns[0] ?? 'Tanggal';
+    const valCol = existing.columns[1] ?? 'SDY LOTTO';
+    const byDate = new Map<string, Record<string, string>>();
+    for (const row of existing.rows) {
+      const d = (row[dateCol] ?? row.Tanggal ?? '').trim();
+      if (d) byDate.set(d, { ...row });
+    }
+    let changed = false;
+    for (const seedRow of SDY_LOTTO_FALLBACK_CATEGORY.rows) {
+      const d = seedRow.Tanggal.trim();
+      const seedVal = seedRow['SDY LOTTO'];
+      const current = byDate.get(d);
+      if (!current) {
+        byDate.set(d, { [dateCol]: d, [valCol]: seedVal });
+        changed = true;
+      } else if (isPendingValue(current[valCol]) && !isPendingValue(seedVal)) {
+        current[valCol] = seedVal;
+        changed = true;
+      }
+    }
+    if (!changed) {
+      return payload;
+    }
+    const mergedRows = Array.from(byDate.values()).sort(
+      (a, b) =>
+        parseDateSortKey(b[dateCol] ?? b.Tanggal ?? '') -
+        parseDateSortKey(a[dateCol] ?? a.Tanggal ?? '')
+    );
+    nextSdyLotto = {
+      ...existing,
+      label: existing.label || 'SDY LOTTO',
+      columns: existing.columns.length >= 2 ? existing.columns : ['Tanggal', 'SDY LOTTO'],
+      rows: mergedRows,
+    };
+  }
+
+  const categories = {
+    ...payload.categories,
+    'sdy-lotto': nextSdyLotto,
+  };
+  return {
+    ...payload,
+    categories,
+    total_categories: Object.keys(categories).length,
+    total_rows: Object.values(categories).reduce((sum, cat) => sum + cat.rows.length, 0),
+  };
 }
 
 export function parseDateSortKey(dateStr: string): number {

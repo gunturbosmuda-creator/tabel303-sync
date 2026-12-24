@@ -1,6 +1,6 @@
 import type { ResultsPayload } from '../types';
 
-export type BosId = 'hk-pools' | 'hk-lotto' | 'sdy';
+export type BosId = 'hk-pools' | 'hk-lotto' | 'sdy' | 'sdy-lotto';
 
 export interface BosConfig {
   id: BosId;
@@ -27,10 +27,17 @@ export const BOS_LIST: BosConfig[] = [
   },
   {
     id: 'sdy',
-    name: 'SDY Lotto',
+    name: 'SDY Pools',
     categoryKey: 'hk-sgp-sdy',
     columnName: 'SDY',
-    sourceNote: 'Tabel HK / SGP / SDY · kolom SDY',
+    sourceNote: 'Sumber lotto.pink (1st Prize) & arsip tabelboijihengheng · 13.50 WIB',
+  },
+  {
+    id: 'sdy-lotto',
+    name: 'SDY Lotto',
+    categoryKey: 'sdy-lotto',
+    columnName: 'SDY LOTTO',
+    sourceNote: 'Sumber lotto.pink (Prize I) · 13.50 WIB',
   },
 ];
 

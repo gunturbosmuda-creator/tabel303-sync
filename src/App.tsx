@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookMarked,
   Database,
@@ -22,6 +22,7 @@ import { useOnlineStatus } from './hooks/usePWAInstall';
 import type { DataSourceOrigin, NavSection, ResultsPayload } from './types';
 import {
   downloadRepoZip,
+  ensureSdyLottoCategory,
   fetchResultsFromUrl,
   validateResultsPayload,
 } from './utils/dataUtils';
@@ -102,6 +103,11 @@ export default function App() {
   });
 
   const [toast, setToast] = useState<ToastState | null>(null);
+
+  const effectivePayload = useMemo(
+    () => ensureSdyLottoCategory(payload),
+    [payload]
+  );
 
   useEffect(() => {
     if (!toast) return;
@@ -292,7 +298,7 @@ export default function App() {
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-3.5 py-5 pb-24 sm:px-6 sm:py-7 md:pb-8 lg:px-8">
         {activeNav === 'panel' && (
           <DataPanel
-            payload={payload}
+            payload={effectivePayload}
             sourceOrigin={sourceOrigin}
             savedUrl={savedUrl}
             savedToken={savedToken}
@@ -304,12 +310,12 @@ export default function App() {
         )}
 
         {activeNav === 'gaskan' && (
-          <GaskanView payload={payload} onNotify={notify} />
+          <GaskanView payload={effectivePayload} onNotify={notify} />
         )}
 
         {activeNav === 'predix' && (
           <PredixView
-            payload={payload}
+            payload={effectivePayload}
             onRefreshSource={handleRefreshFromGitHub}
             onRefreshSourcePayload={handleRefreshFromGitHubPayload}
             onOpenAlurLogika={() => navigateTo('alur-logika')}
@@ -318,7 +324,7 @@ export default function App() {
         )}
 
         {activeNav === 'racik' && (
-          <RacikView payload={payload} onNotify={notify} />
+          <RacikView payload={effectivePayload} onNotify={notify} />
         )}
 
         {activeNav === 'alur-logika' && <AlurLogikaView />}
@@ -358,7 +364,7 @@ export default function App() {
               <strong className="font-semibold text-slate-200">
                 PANEL<span className="text-amber-400">1302</span>
               </strong>{' '}
-              · Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY Lotto 13.50 · SGP 17.05 · HK 23.00 WIB
+              · Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY Pools &amp; Lotto 13.50 · SGP 17.05 · HK 23.00 WIB
             </span>
           </div>
           <div className="flex items-center gap-5">

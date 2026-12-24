@@ -17,7 +17,7 @@ interface AndroidAppViewProps {
 
 const DRAW_SCHEDULES = [
   {
-    bos: 'Bos SDY Lotto',
+    bos: 'Bos SDY Pools & SDY Lotto',
     days: 'Setiap hari',
     window: '13.50 – 15.05 WIB',
     runs: '13:50 · 14:05 · 14:20 · 14:40 · 15:05',

@@ -44,12 +44,13 @@ const ORIGIN_LABEL: Record<DataSourceOrigin, string> = {
   paste: 'Tempel JSON manual',
 };
 
-const CLEAN_MARKET_ORDER = ['sdy-lotto', 'sgp', 'hk-lotto', 'hk-pools'] as const;
+const CLEAN_MARKET_ORDER = ['sdy-pools', 'sdy-lotto', 'sgp', 'hk-lotto', 'hk-pools'] as const;
 
 function buildCleanMarketCategories(
   payload: ResultsPayload
 ): Record<string, CategoryData> {
   const combined = payload.categories['hk-sgp-sdy'];
+  const sdyLottoCat = payload.categories['sdy-lotto'];
   const hkLottoCat = payload.categories['hk-lotto'];
   const sgp4dCat = payload.categories['sgp-4d'];
 
@@ -78,7 +79,8 @@ function buildCleanMarketCategories(
       : (sgpSource?.columns[1] ?? 'SGP');
 
   return {
-    'sdy-lotto': extractSingle(combined, 'SDY', 'SDY LOTTO'),
+    'sdy-pools': extractSingle(combined, 'SDY', 'SDY POOLS'),
+    'sdy-lotto': extractSingle(sdyLottoCat, 'SDY LOTTO', 'SDY LOTTO'),
     sgp: extractSingle(sgpSource, sgpCol, 'SGP'),
     'hk-lotto': extractSingle(hkLottoCat, 'HK LOTTO', 'HK LOTTO'),
     'hk-pools': extractSingle(combined, 'HK', 'HK POOLS'),
@@ -105,10 +107,10 @@ export function DataPanel({
     [displayCategories]
   );
 
-  const [activeKey, setActiveKey] = useState<string>('sdy-lotto');
+  const [activeKey, setActiveKey] = useState<string>('sdy-pools');
   const resolvedKey = categoryKeys.includes(activeKey as (typeof CLEAN_MARKET_ORDER)[number])
     ? activeKey
-    : (categoryKeys[0] ?? 'sdy-lotto');
+    : (categoryKeys[0] ?? 'sdy-pools');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
@@ -322,7 +324,7 @@ export function DataPanel({
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
                 <span aria-hidden="true">·</span>
-                <span>SDY Lotto 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
+                <span>SDY Pools &amp; Lotto 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
               </div>
             </div>
           </div>
@@ -535,6 +537,20 @@ export function DataPanel({
             <span className="tabular-nums">
               Menampilkan {filteredRows.length} dari {activeCategory?.rows.length ?? 0} baris
             </span>
+            {(resolvedKey === 'sdy-pools' || resolvedKey === 'sdy-lotto') && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="https://lotto.pink/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+                >
+                  lotto.pink (13.50 WIB)
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </>
+            )}
             {activePendingCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>

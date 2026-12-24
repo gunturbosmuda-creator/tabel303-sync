@@ -96,7 +96,8 @@ const FUNNY_SOURCE_DEFS: FunnySourceDef[] = [
     fallbackCategoryKey: 'sgp-4d',
     fallbackColumnName: 'SGP 4D',
   },
-  { key: 'sdy', label: 'SDY Lotto', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
+  { key: 'sdy', label: 'SDY Pools', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
+  { key: 'sdy_lotto', label: 'SDY Lotto', categoryKey: 'sdy-lotto', columnName: 'SDY LOTTO' },
   { key: 'hk_6d', label: 'HK 6D', categoryKey: 'hk-6d', columnName: 'HK 6D' },
 ];
 
@@ -118,7 +119,14 @@ export function buildFunnySourcesFromPayload(
 
   for (const def of FUNNY_SOURCE_DEFS) {
     let calc = calculateBosQuotas(payload, {
-      id: def.key === 'lotto' ? 'hk-lotto' : def.key === 'sdy' ? 'sdy' : 'hk-pools',
+      id:
+        def.key === 'lotto'
+          ? 'hk-lotto'
+          : def.key === 'sdy'
+            ? 'sdy'
+            : def.key === 'sdy_lotto'
+              ? 'sdy-lotto'
+              : 'hk-pools',
       name: def.label,
       categoryKey: def.categoryKey,
       columnName: def.columnName,
@@ -177,6 +185,7 @@ export function buildFunnySourcesFromPayload(
       firstDate: month.firstDate,
       lastDate: month.lastDate,
       drawCount: month.drawCount,
+      latestDrawDate: meta.latestDrawDate,
       latestDrawRaw: meta.latestDrawRaw,
       latestPairs: meta.latestPairs,
       quotas,
@@ -187,6 +196,7 @@ export function buildFunnySourcesFromPayload(
         kuning: month.pinjamList.length,
       },
       hotSpots: pickHotFrequencyItems(month),
+      sedikit: month.leastFrequentUsed.map((e) => e.number),
       belum: month.belumList.map((e) => e.number),
       available: month.drawCount > 0,
     };
@@ -195,14 +205,14 @@ export function buildFunnySourcesFromPayload(
   return result;
 }
 
-const BOS_ID_TO_KEY: Record<BosId, PredixBosKey> = {
+const BOS_ID_TO_KEY: Partial<Record<BosId, PredixBosKey>> = {
   sdy: 'sdy',
   'hk-lotto': 'lotto',
   'hk-pools': 'pools',
 };
 
 const BOS_KEY_LABEL: Record<PredixBosKey, string> = {
-  sdy: 'SDY Lotto',
+  sdy: 'SDY Pools',
   lotto: 'HK Lotto',
   pools: 'HK Pools',
 };
@@ -237,6 +247,7 @@ export function buildDatasetFromTabel303(
 
   for (const bosCfg of BOS_LIST) {
     const key = BOS_ID_TO_KEY[bosCfg.id];
+    if (!key) continue;
     const calc = calculateBosQuotas(payload, bosCfg);
     const month =
       calc.months.find((m) => m.monthKey === targetMonthKey) ?? calc.months[0];

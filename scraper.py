@@ -818,6 +818,183 @@ def enrich_with_backup_sources(categories: dict[str, dict[str, Any]]) -> None:
         logger.warning("Sumber cadangan hklotto.php dilewati (%s).", exc)
 
 
+LOTTO_PINK_URL = "https://lotto.pink/"
+BACKUP_SDYPOOLS_URL = "https://rankcrack.com/sdy.php"
+BACKUP_SDYLOTTO_URL = "https://rankcrack.com/autosdylotto.php"
+BACKUP_SDYLOTTO_HISTORY_URL = "https://gglive.site/"
+
+
+def parse_rankcrack_prize(html: str, prize_pattern: str) -> tuple[str, str] | None:
+    """
+    Mengekstrak (tanggal DD-MM-YYYY, 4 digit terakhir prize) dari endpoint PHP
+    rankcrack.com yang di-embed oleh https://lotto.pink/.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    text_all = clean_text(soup.get_text(" "))
+    date_match = re.search(
+        r"(\d{1,2})\s+(" + "|".join(INDO_MONTH_MAP.keys()) + r")\s+(\d{4})",
+        text_all,
+        re.IGNORECASE,
+    )
+    if not date_match:
+        return None
+
+    prize_val: str | None = None
+    for tr in soup.find_all("tr"):
+        cells = [clean_text(td.get_text()) for td in tr.find_all(["td", "th"])]
+        if len(cells) >= 2 and re.fullmatch(prize_pattern, cells[0], re.IGNORECASE):
+            digits = re.sub(r"\D", "", cells[1])
+            if len(digits) >= 4:
+                prize_val = digits[-4:]
+                break
+
+    if not prize_val:
+        return None
+
+    day_str = date_match.group(1).zfill(2)
+    month_str = INDO_MONTH_MAP[date_match.group(2).lower()]
+    year_str = date_match.group(3)
+    return f"{day_str}-{month_str}-{year_str}", prize_val
+
+
+def parse_gglive_sdylotto_history(html: str) -> list[dict[str, str]]:
+    """
+    Mengekstrak arsip harian SDY Lotto (Prize 1) dari https://gglive.site/
+    untuk melengkapi keluaran tanggal-tanggal sebelumnya (karena iframe live draw
+    di lotto.pink hanya menampilkan 1 hari terbaru).
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    table = soup.find("table")
+    if not table:
+        return []
+
+    rows: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for tr in table.find_all("tr"):
+        cells = [clean_text(td.get_text()) for td in tr.find_all(["td", "th"])]
+        if len(cells) < 2:
+            continue
+        date_match = re.search(
+            r"(\d{1,2})\s+(" + "|".join(INDO_MONTH_MAP.keys()) + r")\s+(\d{4})",
+            cells[0],
+            re.IGNORECASE,
+        )
+        if not date_match:
+            continue
+        digits = re.sub(r"\D", "", cells[1])
+        if len(digits) < 4:
+            continue
+        tgl = f"{date_match.group(1).zfill(2)}-{INDO_MONTH_MAP[date_match.group(2).lower()]}-{date_match.group(3)}"
+        if tgl not in seen:
+            seen.add(tgl)
+            rows.append({"Tanggal": tgl, "SDY LOTTO": digits[-4:]})
+
+    rows.sort(key=lambda r: parse_date_sort_key(r["Tanggal"]), reverse=True)
+    return rows
+
+
+def enrich_with_lotto_pink_sources(categories: dict[str, dict[str, Any]]) -> None:
+    """
+    Menarik hasil live terbaru SDY Pools & SDY Lotto dari sumber resmi yang
+    di-embed oleh https://lotto.pink/:
+      1. rankcrack.com/sdy.php          -> SDY Pools (1st Prize, 4 digit terakhir)
+      2. rankcrack.com/autosdylotto.php -> SDY Lotto (Prize I, 4 digit)
+      3. gglive.site                    -> Arsip harian SDY Lotto (melengkapi tanggal sebelumnya)
+    Kegagalan salah satu endpoint tidak menggagalkan eksekusi utama.
+    """
+    session = build_http_session()
+
+    # 1. SDY Pools (mengisi kolom 'SDY' pada kategori 'hk-sgp-sdy')
+    try:
+        resp = session.get(
+            BACKUP_SDYPOOLS_URL,
+            headers={"Referer": "https://rankcrack.com/live-draw-sdy.php"},
+            timeout=15,
+        )
+        if resp.status_code == 200 and "prize" in resp.text.lower():
+            parsed = parse_rankcrack_prize(resp.text, r"1st\s*prize|prize\s*(?:i|1)")
+            if parsed:
+                tgl, sdy_pools_val = parsed
+                target_cat = categories.setdefault(
+                    "hk-sgp-sdy",
+                    {
+                        "label": "HK / SGP / SDY",
+                        "columns": ["Tanggal", "HK", "SGP", "SDY"],
+                        "rows": [],
+                    },
+                )
+                row_map = {r.get("Tanggal", ""): r for r in target_cat["rows"]}
+                existing = row_map.get(tgl)
+                if not existing:
+                    target_cat["rows"].append(
+                        {"Tanggal": tgl, "HK": "-", "SGP": "-", "SDY": sdy_pools_val}
+                    )
+                    logger.info("lotto.pink menambah SDY Pools [%s]: %s", tgl, sdy_pools_val)
+                elif is_pending_value(existing.get("SDY", "-")):
+                    existing["SDY"] = sdy_pools_val
+                    logger.info("lotto.pink melengkapi SDY Pools [%s]: %s", tgl, sdy_pools_val)
+    except Exception as exc:
+        logger.warning("Sumber SDY Pools lotto.pink dilewati (%s).", exc)
+
+    # 2. SDY Lotto live terbaru dari lotto.pink (kategori terpisah 'sdy-lotto')
+    lotto_cat = categories.setdefault(
+        "sdy-lotto",
+        {
+            "label": "SDY LOTTO",
+            "columns": ["Tanggal", "SDY LOTTO"],
+            "rows": [],
+        },
+    )
+    lotto_map = {r.get("Tanggal", ""): r for r in lotto_cat["rows"]}
+
+    try:
+        resp = session.get(
+            BACKUP_SDYLOTTO_URL,
+            headers={"Referer": "https://rankcrack.com/live-draw-sdylotto.php"},
+            timeout=15,
+        )
+        if resp.status_code == 200 and "prize" in resp.text.lower():
+            parsed = parse_rankcrack_prize(resp.text, r"prize\s*(?:i|1)|1st\s*prize")
+            if parsed:
+                tgl, sdy_lotto_val = parsed
+                existing = lotto_map.get(tgl)
+                if not existing:
+                    new_row = {"Tanggal": tgl, "SDY LOTTO": sdy_lotto_val}
+                    lotto_cat["rows"].append(new_row)
+                    lotto_map[tgl] = new_row
+                    logger.info("lotto.pink menambah SDY Lotto [%s]: %s", tgl, sdy_lotto_val)
+                elif is_pending_value(existing.get("SDY LOTTO", "-")):
+                    existing["SDY LOTTO"] = sdy_lotto_val
+                    logger.info("lotto.pink melengkapi SDY Lotto [%s]: %s", tgl, sdy_lotto_val)
+    except Exception as exc:
+        logger.warning("Sumber SDY Lotto lotto.pink dilewati (%s).", exc)
+
+    # 3. Arsip harian SDY Lotto sebelumnya dari gglive.site (tanpa menimpa angka live lotto.pink)
+    try:
+        resp = session.get(BACKUP_SDYLOTTO_HISTORY_URL, timeout=15)
+        if resp.status_code == 200 and "<table" in resp.text.lower():
+            hist_rows = parse_gglive_sdylotto_history(resp.text)
+            added = 0
+            for hr in hist_rows:
+                tgl = hr["Tanggal"]
+                existing = lotto_map.get(tgl)
+                if not existing:
+                    lotto_cat["rows"].append(hr)
+                    lotto_map[tgl] = hr
+                    added += 1
+                elif is_pending_value(existing.get("SDY LOTTO", "-")):
+                    existing["SDY LOTTO"] = hr["SDY LOTTO"]
+                    added += 1
+            if added:
+                lotto_cat["rows"].sort(
+                    key=lambda r: parse_date_sort_key(r.get("Tanggal", "")),
+                    reverse=True,
+                )
+                logger.info("Arsip SDY Lotto (gglive.site) melengkapi %d hari.", added)
+    except Exception as exc:
+        logger.warning("Arsip SDY Lotto gglive.site dilewati (%s).", exc)
+
+
 # ---------------------------------------------------------------------------
 # Entry Point CLI
 # ---------------------------------------------------------------------------
@@ -865,6 +1042,9 @@ def main() -> int:
 
     # Lengkapi nilai '-' dari iframe cadangan 9thailotto.biz (HK/SDY & HK LOTTO Prize I)
     enrich_with_backup_sources(incoming_categories)
+
+    # Tarik hasil live SDY Pools & SDY Lotto dari sumber resmi https://lotto.pink/
+    enrich_with_lotto_pink_sources(incoming_categories)
 
     json_path = args.output_dir / "results.json"
     existing_payload = load_existing_json(json_path)
