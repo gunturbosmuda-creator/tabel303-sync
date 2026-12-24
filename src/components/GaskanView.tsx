@@ -398,7 +398,7 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
             Gaskan
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            Data terpisah untuk masing-masing Bos (HK Pools, HK Lotto, SDY) · Awal bulan jatah 2 per angka 00–99 · Terakhir diperbarui{' '}
+            Data terpisah untuk masing-masing Bos (HK Pools, HK Lotto, SDY Pools) · Awal bulan jatah 2 per angka 00–99 · Terakhir diperbarui{' '}
             <span className="font-mono tabular-nums text-slate-200">
               {payload.last_updated}
             </span>
@@ -416,7 +416,7 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
                 { id: 'semua', label: 'Semua Bos' },
                 { id: 'hk-pools', label: 'HK Pools' },
                 { id: 'hk-lotto', label: 'HK Lotto' },
-                { id: 'sdy', label: 'SDY' },
+                { id: 'sdy', label: 'SDY Pools' },
               ] as const
             ).map((item) => {
               const active = bosFilter === item.id;

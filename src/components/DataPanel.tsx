@@ -617,7 +617,7 @@ export function DataPanel({
                         idx === 0 ? 'text-left' : 'text-right'
                       }`}
                     >
-                      {col}
+                      {col === 'SDY' ? 'SDY Pools' : col}
                     </th>
                   ))}
                 </tr>

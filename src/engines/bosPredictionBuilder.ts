@@ -20,7 +20,7 @@ export interface BosScheduleMeta {
 export const BOS_SCHEDULES: BosScheduleMeta[] = [
   {
     key: 'sdy',
-    title: 'Bos SDY',
+    title: 'Bos SDY Pools',
     drawHour: 13,
     drawMinute: 50,
     drawTimeLabel: '13.50 WIB',
