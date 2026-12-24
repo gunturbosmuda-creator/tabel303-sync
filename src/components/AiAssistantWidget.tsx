@@ -182,10 +182,10 @@ export function AiAssistantWidget({ payload, activeNav }: AiAssistantWidgetProps
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Buka Asisten AI PANEL1302"
-          className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full border border-cyan-400/55 bg-gradient-to-r from-[#0A1626] via-[#0B2235] to-[#1A1A14] px-3.5 py-2.5 text-xs font-bold text-white shadow-[0_8px_28px_rgba(34,211,238,0.22)] transition-all duration-200 hover:scale-[1.03] hover:border-amber-400/70 active:scale-95 cursor-pointer md:bottom-5 md:right-5"
+          className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full border border-amber-300/60 bg-gradient-to-r from-[#121D33] via-[#0F2438] to-[#211C12] px-3.5 py-2.5 text-xs font-bold text-white shadow-[0_8px_28px_rgba(245,197,66,0.22)] transition-all duration-200 hover:scale-[1.03] hover:border-cyan-300/75 active:scale-95 cursor-pointer md:bottom-5 md:right-5"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400/30 to-amber-400/30 border border-cyan-300/40">
-            <Sparkles className="h-3.5 w-3.5 text-cyan-200" aria-hidden="true" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-amber-300/30 to-cyan-300/30 border border-amber-200/45">
+            <Sparkles className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
           </span>
           <span className="hidden sm:inline tracking-wide">Tanya AI</span>
         </button>

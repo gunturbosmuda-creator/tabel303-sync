@@ -254,26 +254,26 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col hud-backdrop bg-[#070C13] text-slate-100">
-      {/* Unified PANEL1302 Obsidian HUD Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-cyan-400/20 bg-[#070D16]/90 backdrop-blur-md">
+    <div className="min-h-screen flex flex-col hud-backdrop bg-[#0A111F] text-slate-50">
+      {/* Unified PANEL1302 Gold · Pearl · Cyan Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-amber-300/20 bg-[#0A111F]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 md:h-16 max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: PANEL1302 Logo & Wordmark */}
+          {/* Zone 1: New PANEL1302 Logo & Wordmark */}
           <button
             type="button"
             onClick={() => navigateTo('panel')}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group"
           >
             <img
-              src="/assets/panel1302-mark.png"
+              src="/assets/aistudio/Gemini_Generated_Image__4__5225b818.png"
               alt="Logo PANEL1302"
-              className="h-9 md:h-10 w-auto object-contain mix-blend-lighten hud-logo-glow transition-transform duration-200 group-hover:scale-[1.03]"
+              className="h-10 md:h-11 w-auto object-contain hud-logo-glow transition-transform duration-200 group-hover:scale-[1.04]"
             />
             <div className="flex flex-col items-start leading-none">
               <span className="text-[15px] md:text-base font-extrabold tracking-[0.06em] text-white">
-                PANEL<span className="text-amber-400">1302</span>
+                PANEL<span className="text-amber-300">1302</span>
               </span>
-              <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-300/80">
+              <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-300/90">
                 Tabel303 Sync
               </span>
             </div>
@@ -293,7 +293,7 @@ export default function App() {
                   onClick={() => navigateTo(item.id)}
                   className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'text-cyan-300'
+                      ? 'text-amber-200'
                       : 'text-slate-300 hover:text-white'
                   }`}
                 >
@@ -301,7 +301,7 @@ export default function App() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[19px] h-[2px] rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-400"
+                      className="absolute inset-x-0 -bottom-[19px] h-[2px] rounded-full bg-gradient-to-r from-amber-300 via-white to-cyan-300"
                     />
                   )}
                 </button>
@@ -309,14 +309,14 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Subtle HUD Date Chip */}
+          {/* Zone 3: Gold-Cyan Date Chip */}
           <div className="hidden sm:flex items-center gap-2 shrink-0 text-[11px] font-mono tabular-nums">
-            <span className="rounded-md border border-cyan-400/25 bg-cyan-500/[0.06] px-2.5 py-1 text-cyan-200">
+            <span className="rounded-md border border-amber-300/30 bg-gradient-to-r from-amber-400/10 to-cyan-400/10 px-2.5 py-1 text-amber-100">
               {effectivePayload.last_updated}
             </span>
           </div>
         </div>
-        <div aria-hidden="true" className="pointer-events-none h-[1px] w-full hud-top-accent opacity-70" />
+        <div aria-hidden="true" className="pointer-events-none h-[1px] w-full hud-top-accent opacity-85" />
       </header>
 
       {/* Main Content */}
@@ -376,18 +376,18 @@ export default function App() {
         {activeNav === 'guide' && <SetupGuideView onNotify={notify} />}
       </main>
 
-      {/* Quiet Dark HUD Footer (Desktop) */}
-      <footer className="hidden md:block border-t border-cyan-400/15 bg-[#070D16]/90">
+      {/* Quiet Royal Sapphire Footer (Desktop) */}
+      <footer className="hidden md:block border-t border-amber-300/15 bg-[#0A111F]/90">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 py-4 text-xs text-slate-400 lg:px-8">
           <div className="flex items-center gap-3">
             <img
-              src="/assets/panel1302-mark.png"
+              src="/assets/aistudio/Gemini_Generated_Image__4__5225b818.png"
               alt="PANEL1302"
-              className="h-6 w-auto object-contain mix-blend-lighten opacity-90"
+              className="h-7 w-auto object-contain hud-logo-glow opacity-95"
             />
             <span>
-              <strong className="font-semibold text-slate-200">
-                PANEL<span className="text-amber-400">1302</span>
+              <strong className="font-semibold text-white">
+                PANEL<span className="text-amber-300">1302</span>
               </strong>{' '}
               · Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY Pools &amp; Lotto 13.50 · SGP 17.05 · HK 23.00 WIB
             </span>
@@ -396,21 +396,21 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('predix')}
-              className="text-slate-300 hover:text-cyan-300 hover:underline cursor-pointer"
+              className="text-slate-300 hover:text-amber-200 hover:underline cursor-pointer"
             >
               Predix
             </button>
             <button
               type="button"
               onClick={() => navigateTo('racik')}
-              className="text-slate-300 hover:text-cyan-300 hover:underline cursor-pointer"
+              className="text-slate-300 hover:text-amber-200 hover:underline cursor-pointer"
             >
               Racik
             </button>
             <button
               type="button"
               onClick={() => navigateTo('alur-logika')}
-              className="text-slate-300 hover:text-cyan-300 hover:underline cursor-pointer"
+              className="text-slate-300 hover:text-amber-200 hover:underline cursor-pointer"
             >
               Alur Logika
             </button>
@@ -428,9 +428,9 @@ export default function App() {
       {/* Mobile Bottom Navigation Bar (5 clean tabs) */}
       <nav
         aria-label="Navigasi bawah"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-cyan-400/20 bg-[#070D16]/95 backdrop-blur-md pb-safe md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-amber-300/20 bg-[#0A111F]/95 backdrop-blur-md pb-safe md:hidden"
       >
-        <div aria-hidden="true" className="pointer-events-none h-[1px] w-full hud-top-accent opacity-65" />
+        <div aria-hidden="true" className="pointer-events-none h-[1px] w-full hud-top-accent opacity-80" />
         <div className="grid h-14 grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -441,13 +441,13 @@ export default function App() {
                 type="button"
                 onClick={() => navigateTo(item.id)}
                 className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
-                  active ? 'text-cyan-300' : 'text-slate-400 hover:text-slate-200'
+                  active ? 'text-amber-200' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-gradient-to-r from-cyan-400 to-amber-400"
+                    className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-gradient-to-r from-amber-300 via-white to-cyan-300"
                   />
                 )}
                 <Icon className="h-4.5 w-4.5" aria-hidden="true" />

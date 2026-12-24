@@ -8,15 +8,15 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #070c13;
-    color: #f1f5f9;
+    background-color: #0a111f;
+    color: #f8fafc;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    background-color: #070c13;
-    color: #f1f5f9;
+    background-color: #0a111f;
+    color: #f8fafc;
   }
 
   code,
@@ -26,43 +26,47 @@
   }
 }
 
-/* PANEL1302 Obsidian HUD Backdrop */
+/* PANEL1302 Gold · Pearl · Cyan Royal Sapphire Backdrop */
 .hud-backdrop {
-  background-color: #070c13;
+  background-color: #0a111f;
   background-image:
-    radial-gradient(60% 420px at 50% -60px, rgba(34, 211, 238, 0.11), transparent 72%),
-    radial-gradient(36% 280px at 88% 0%, rgba(245, 158, 11, 0.06), transparent 70%),
+    radial-gradient(58% 420px at 18% -40px, rgba(245, 197, 66, 0.13), transparent 72%),
+    radial-gradient(56% 420px at 84% -50px, rgba(34, 211, 238, 0.13), transparent 70%),
+    radial-gradient(45% 320px at 50% 10%, rgba(255, 255, 255, 0.04), transparent 70%),
     repeating-radial-gradient(
-      circle at 50% 18%,
-      rgba(56, 189, 248, 0.025) 0px,
-      rgba(56, 189, 248, 0.025) 1px,
+      circle at 50% 16%,
+      rgba(245, 197, 66, 0.028) 0px,
+      rgba(245, 197, 66, 0.028) 1px,
       transparent 1px,
-      transparent 68px
+      transparent 72px
     );
 }
 
 .hud-panel {
-  background: linear-gradient(180deg, rgba(13, 21, 34, 0.9) 0%, rgba(9, 15, 25, 0.88) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  background: linear-gradient(180deg, rgba(16, 26, 44, 0.92) 0%, rgba(10, 17, 31, 0.9) 100%);
+  border: 1px solid rgba(245, 197, 66, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(186, 230, 253, 0.06),
-    0 12px 32px -18px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(12px);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(34, 211, 238, 0.1),
+    0 14px 34px -18px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(14px);
 }
 
 .hud-top-accent {
   background: linear-gradient(
     90deg,
-    rgba(34, 211, 238, 0) 0%,
-    rgba(34, 211, 238, 0.85) 24%,
-    rgba(56, 189, 248, 0.7) 58%,
-    rgba(245, 158, 11, 0.9) 82%,
-    rgba(245, 158, 11, 0) 100%
+    rgba(245, 197, 66, 0) 0%,
+    rgba(245, 197, 66, 0.95) 22%,
+    rgba(248, 250, 252, 0.85) 50%,
+    rgba(34, 211, 238, 0.95) 78%,
+    rgba(34, 211, 238, 0) 100%
   );
 }
 
 .hud-logo-glow {
-  filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.28)) drop-shadow(0 0 6px rgba(245, 158, 11, 0.12));
+  filter:
+    drop-shadow(0 0 12px rgba(34, 211, 238, 0.34))
+    drop-shadow(0 2px 10px rgba(245, 197, 66, 0.36));
 }
 
 .tabular-nums {
@@ -80,16 +84,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(7, 12, 19, 0.6);
+  background: rgba(10, 17, 31, 0.65);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #1e2d40;
+  background-color: #243550;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #2f4663;
+  background-color: #365078;
 }
 
 @media (prefers-reduced-motion: reduce) {

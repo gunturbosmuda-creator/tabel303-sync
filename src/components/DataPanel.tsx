@@ -287,53 +287,53 @@ export function DataPanel({
 
   return (
     <div className="space-y-6">
-      {/* PANEL1302 Obsidian HUD Hero Banner */}
+      {/* PANEL1302 Royal Gold · Pearl · Cyan Hero Banner */}
       <section className="relative overflow-hidden rounded-2xl hud-panel">
         <div aria-hidden="true" className="h-[2px] w-full hud-top-accent" />
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_120%_at_12%_50%,rgba(245,197,66,0.1),transparent_70%),radial-gradient(45%_120%_at_92%_50%,rgba(34,211,238,0.1),transparent_70%)]"
+        />
+        <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <img
-              src="/assets/panel1302-mark.png"
+              src="/assets/aistudio/Gemini_Generated_Image__4__5225b818.png"
               alt="Logo PANEL1302"
-              className="h-20 w-auto shrink-0 self-start object-contain sm:h-24 sm:self-center mix-blend-lighten hud-logo-glow"
+              className="h-24 w-auto shrink-0 self-start object-contain sm:h-28 sm:self-center hud-logo-glow"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-2.5">
                 <h1 className="text-2xl font-extrabold tracking-[0.06em] text-white sm:text-3xl">
-                  PANEL<span className="text-amber-400">1302</span>
+                  PANEL<span className="text-amber-300">1302</span>
                 </h1>
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-300/90">
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-300">
                   Tabel303 Sync
                 </span>
               </div>
               <p className="mt-1 text-sm text-slate-300">
                 Panel data keluaran harian HK Pools, HK Lotto, SGP, dan SDY tersinkronisasi otomatis.
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
-                <span>
-                  Sumber aktif: <span className="text-slate-200">{ORIGIN_LABEL[sourceOrigin]}</span>
-                </span>
-                <span aria-hidden="true">·</span>
-                <a
-                  href={payload.source}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
-                >
-                  {payload.source}
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
-                <span aria-hidden="true">·</span>
-                <span>SDY Pools &amp; Lotto 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
-              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={(e) => void handleFetchUrl(e)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/50 bg-gradient-to-r from-amber-400/20 to-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-100 transition-colors hover:border-amber-200/80 hover:from-amber-400/30 hover:to-amber-500/25 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 text-amber-300 ${isLoading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              {isLoading ? 'Memuat...' : 'Muat Ulang'}
+            </button>
+
             <button
               type="button"
               onClick={handleDownloadAllCsv}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/12 px-3.5 py-2 text-xs font-semibold text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-500/20 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-50 transition-colors hover:border-cyan-200/70 hover:bg-cyan-500/25 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
               Unduh Semua CSV
@@ -342,8 +342,8 @@ export function DataPanel({
         </div>
       </section>
 
-      {/* Summary Strip (Obsidian HUD Glass) */}
-      <div className="grid grid-cols-2 divide-y divide-cyan-400/10 rounded-xl hud-panel sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      {/* Summary Strip (Gold · Pearl · Cyan Glass) */}
+      <div className="grid grid-cols-2 divide-y divide-amber-300/15 rounded-xl hud-panel sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-4">
           <div className="text-xs text-slate-400">Terakhir diperbarui</div>
           <div className="mt-1 font-mono text-sm font-semibold text-cyan-200 tabular-nums">
@@ -379,133 +379,20 @@ export function DataPanel({
         </div>
       </div>
 
-      {/* Data Source Connection Bar */}
-      <section className="rounded-xl hud-panel p-4">
-        <form
-          onSubmit={handleFetchUrl}
-          className="flex flex-col gap-3 lg:flex-row lg:items-center"
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-100"
         >
-          <div className="relative min-w-0 flex-1">
-            <label htmlFor="github-json-url" className="sr-only">
-              URL Raw GitHub results.json
-            </label>
-            <input
-              id="github-json-url"
-              type="url"
-              value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="https://raw.githubusercontent.com/username/repo/main/data/results.json"
-              className="w-full rounded-lg border border-cyan-300/15 bg-[#08101A] px-3.5 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/45 bg-cyan-500/25 px-4 py-2 text-xs font-semibold text-cyan-50 transition-colors hover:bg-cyan-500/35 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              {isLoading ? 'Memuat...' : 'Muat URL'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowTokenField((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                showTokenField || tokenInput
-                  ? 'border-emerald-400/45 bg-emerald-500/20 text-emerald-100'
-                  : 'border-white/15 bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]'
-              }`}
-            >
-              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-              Token Private
-            </button>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,application/json"
-              onChange={handleFileUpload}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              Unggah JSON
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setPasteError(null);
-                setIsPasteOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-              Tempel JSON
-            </button>
-
-            {sourceOrigin !== 'snapshot' && (
-              <button
-                type="button"
-                onClick={() => {
-                  setErrorMsg(null);
-                  onResetSnapshot();
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Reset
-              </button>
-            )}
-          </div>
-        </form>
-
-        {showTokenField && (
-          <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3 sm:flex-row sm:items-center">
-            <label
-              htmlFor="github-pat"
-              className="text-xs font-medium text-slate-300 whitespace-nowrap shrink-0"
-            >
-              GitHub Token (opsional):
-            </label>
-            <input
-              id="github-pat"
-              type="password"
-              value={tokenInput}
-              onChange={(e) => setTokenInput(e.target.value)}
-              placeholder="github_pat_... (izin Contents: Read-only, tersimpan lokal di browser ini)"
-              className="w-full max-w-lg rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
-            />
-            <span className="text-[11px] text-slate-400">
-              URL raw otomatis dikonversi ke GitHub Contents API bila token diisi.
-            </span>
-          </div>
-        )}
-
-        {errorMsg && (
-          <div
-            role="alert"
-            className="mt-3 rounded-lg border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-100"
-          >
-            <strong className="font-semibold">Gagal memuat data: </strong>
-            {errorMsg}
-          </div>
-        )}
-      </section>
+          <strong className="font-semibold">Gagal memuat data: </strong>
+          {errorMsg}
+        </div>
+      )}
 
       {/* Main Table Section */}
       <section className="overflow-hidden rounded-xl hud-panel">
         {/* Category Tabs */}
-        <div className="flex flex-col gap-3 border-b border-cyan-400/15 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-amber-300/15 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="tablist"
             aria-label="Kategori tabel hasil"
@@ -523,8 +410,8 @@ export function DataPanel({
                   onClick={() => setActiveKey(key)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'border-cyan-400/60 bg-gradient-to-r from-cyan-500/25 to-amber-500/10 text-white shadow-[0_0_12px_-6px_rgba(34,211,238,0.65)]'
-                      : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-400/30 hover:bg-white/[0.08] hover:text-white'
+                      ? 'border-amber-300/65 bg-gradient-to-r from-amber-400/20 via-white/[0.06] to-cyan-400/20 text-white shadow-[0_0_14px_-6px_rgba(245,197,66,0.65)]'
+                      : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-amber-300/35 hover:bg-white/[0.08] hover:text-white'
                   }`}
                 >
                   {cat.label}
