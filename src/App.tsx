@@ -18,6 +18,7 @@ import { AndroidAppView } from './components/AndroidAppView';
 import { RepoFilesView } from './components/RepoFilesView';
 import { ArchitectureView } from './components/ArchitectureView';
 import { SetupGuideView } from './components/SetupGuideView';
+import { RefreshTipsPopup } from './components/RefreshTipsPopup';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import type { DataSourceOrigin, NavSection, ResultsPayload } from './types';
 import {
@@ -457,6 +458,9 @@ export default function App() {
           {toast.message}
         </div>
       )}
+
+      {/* Popup Tips Tampilan Maksimal (Refresh 3x) */}
+      <RefreshTipsPopup />
     </div>
   );
 }
