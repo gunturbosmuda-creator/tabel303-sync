@@ -8,7 +8,7 @@ import type {
   PredixDataset,
 } from './types';
 
-export type PredixMarketKey = PredixBosKey | 'sdy_lotto' | 'sgp';
+export type PredixMarketKey = PredixBosKey | 'sdy_lotto';
 export type PredixMarketAccent = 'cyan' | 'sky' | 'indigo' | 'amber' | 'emerald';
 
 export interface BosScheduleMeta {
@@ -82,16 +82,6 @@ export const PREDIX_MARKET_SCHEDULES: PredixMarketScheduleMeta[] = [
     drawTimeLabel: '13.50 WIB',
     windowLabel: '13.50 – 15.05 WIB',
     accent: 'sky',
-  },
-  {
-    key: 'sgp',
-    title: 'SGP',
-    tabLabel: 'SGP',
-    drawHour: 17,
-    drawMinute: 45,
-    drawTimeLabel: '17.45 WIB',
-    windowLabel: '17.05 – 18.15 WIB',
-    accent: 'indigo',
   },
   {
     key: 'lotto',
@@ -454,7 +444,7 @@ function resolvePredixMarketInput(
   const snap = dataset.funnySources?.[key];
   if (!snap || !snap.available) {
     return {
-      name: key === 'sdy_lotto' ? 'SDY Lotto' : 'SGP',
+      name: 'SDY Lotto',
       periodLabel: dataset.monthLabel,
       firstDate: null,
       lastDate: null,
@@ -468,7 +458,7 @@ function resolvePredixMarketInput(
       latestPairs: [],
       recentPairs: [],
       isPartial: true,
-      partialNotes: [`Data pasaran ${key === 'sdy_lotto' ? 'SDY Lotto' : 'SGP'} belum tersedia pada dataset ini.`],
+      partialNotes: ['Data pasaran SDY Lotto belum tersedia pada dataset ini.'],
     };
   }
 

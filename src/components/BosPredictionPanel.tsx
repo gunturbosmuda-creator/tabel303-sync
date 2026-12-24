@@ -262,7 +262,7 @@ export function BosPredictionPanel({
       {/* Pasaran Cards */}
       <div
         className={`grid grid-cols-1 gap-3 ${
-          visibleCards.length === 1 ? 'max-w-xl' : 'md:grid-cols-2 xl:grid-cols-3'
+          visibleCards.length === 1 ? 'max-w-xl' : 'md:grid-cols-2'
         }`}
       >
         {visibleCards.map((card) => {

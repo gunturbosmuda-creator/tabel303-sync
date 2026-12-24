@@ -838,10 +838,10 @@ export function PredixView({
           </div>
         )}
 
-        {/* 5 Pasaran Dynamic Data Summary (selaras dengan Panel Data) */}
+        {/* 4 Pasaran Dynamic Data Summary */}
         <section
-          aria-label="Ringkasan Sumber Lima Pasaran"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          aria-label="Ringkasan Sumber Empat Pasaran"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         >
           {getPredixMarketSummaries(activeDataset).map((b) => {
             const dateRange =
