@@ -97,7 +97,6 @@ const FUNNY_SOURCE_DEFS: FunnySourceDef[] = [
     fallbackColumnName: 'SGP 4D',
   },
   { key: 'sdy', label: 'SDY Lotto', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
-  { key: 'sdy_6d', label: 'SDY 6D', categoryKey: 'sdy-6d', columnName: 'SDY 6D' },
   { key: 'hk_6d', label: 'HK 6D', categoryKey: 'hk-6d', columnName: 'HK 6D' },
 ];
 

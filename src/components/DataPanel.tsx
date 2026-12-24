@@ -13,7 +13,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { DataSourceOrigin, ResultsPayload } from '../types';
+import type { CategoryData, DataSourceOrigin, ResultsPayload } from '../types';
 import {
   buildAllCategoriesCsv,
   buildCategoryCsv,
@@ -44,6 +44,47 @@ const ORIGIN_LABEL: Record<DataSourceOrigin, string> = {
   paste: 'Tempel JSON manual',
 };
 
+const CLEAN_MARKET_ORDER = ['sdy-lotto', 'sgp', 'hk-lotto', 'hk-pools'] as const;
+
+function buildCleanMarketCategories(
+  payload: ResultsPayload
+): Record<string, CategoryData> {
+  const combined = payload.categories['hk-sgp-sdy'];
+  const hkLottoCat = payload.categories['hk-lotto'];
+  const sgp4dCat = payload.categories['sgp-4d'];
+
+  const extractSingle = (
+    sourceCat: CategoryData | undefined,
+    sourceCol: string,
+    targetLabel: string
+  ): CategoryData => {
+    const dateCol = sourceCat?.columns[0] ?? 'Tanggal';
+    const rows = (sourceCat?.rows ?? []).map((row) => ({
+      Tanggal: row[dateCol] ?? '-',
+      [targetLabel]: row[sourceCol] ?? '-',
+    }));
+    return {
+      label: targetLabel,
+      columns: ['Tanggal', targetLabel],
+      rows,
+    };
+  };
+
+  const sgpSource =
+    combined && combined.rows.length > 0 ? combined : sgp4dCat;
+  const sgpCol =
+    sgpSource?.columns.includes('SGP')
+      ? 'SGP'
+      : (sgpSource?.columns[1] ?? 'SGP');
+
+  return {
+    'sdy-lotto': extractSingle(combined, 'SDY', 'SDY LOTTO'),
+    sgp: extractSingle(sgpSource, sgpCol, 'SGP'),
+    'hk-lotto': extractSingle(hkLottoCat, 'HK LOTTO', 'HK LOTTO'),
+    'hk-pools': extractSingle(combined, 'HK', 'HK POOLS'),
+  };
+}
+
 export function DataPanel({
   payload,
   sourceOrigin,
@@ -54,17 +95,20 @@ export function DataPanel({
   onResetSnapshot,
   onNotify,
 }: DataPanelProps) {
-  const categoryKeys = useMemo(
-    () => Object.keys(payload.categories),
-    [payload.categories]
+  const displayCategories = useMemo(
+    () => buildCleanMarketCategories(payload),
+    [payload]
   );
 
-  const [activeKey, setActiveKey] = useState<string>(
-    categoryKeys[0] ?? 'hk-sgp-sdy'
+  const categoryKeys = useMemo(
+    () => CLEAN_MARKET_ORDER.filter((key) => Boolean(displayCategories[key])),
+    [displayCategories]
   );
-  const resolvedKey = categoryKeys.includes(activeKey)
+
+  const [activeKey, setActiveKey] = useState<string>('sdy-lotto');
+  const resolvedKey = categoryKeys.includes(activeKey as (typeof CLEAN_MARKET_ORDER)[number])
     ? activeKey
-    : (categoryKeys[0] ?? '');
+    : (categoryKeys[0] ?? 'sdy-lotto');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
@@ -84,8 +128,15 @@ export function DataPanel({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const stats = useMemo(() => countPayloadStats(payload), [payload]);
-  const activeCategory = payload.categories[resolvedKey];
+  const stats = useMemo(
+    () =>
+      countPayloadStats({
+        ...payload,
+        categories: displayCategories,
+      }),
+    [payload, displayCategories]
+  );
+  const activeCategory = displayCategories[resolvedKey];
 
   const filteredRows = useMemo(() => {
     if (!activeCategory) return [];
@@ -136,10 +187,6 @@ export function DataPanel({
       const nextPayload = await fetchResultsFromUrl(urlInput, tokenInput);
       onSaveConnection(urlInput.trim(), tokenInput.trim());
       onUpdatePayload(nextPayload, 'github');
-      const nextKeys = Object.keys(nextPayload.categories);
-      if (nextKeys.length > 0 && !nextKeys.includes(resolvedKey)) {
-        setActiveKey(nextKeys[0]);
-      }
       onNotify(
         `Berhasil memuat ${nextPayload.total_rows ?? 0} baris dari GitHub.`
       );
@@ -463,7 +510,7 @@ export function DataPanel({
             className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"
           >
             {categoryKeys.map((key) => {
-              const cat = payload.categories[key];
+              const cat = displayCategories[key];
               const isActive = key === resolvedKey;
               return (
                 <button
@@ -617,7 +664,7 @@ export function DataPanel({
                         idx === 0 ? 'text-left' : 'text-right'
                       }`}
                     >
-                      {col === 'SDY' ? 'SDY Lotto' : col}
+                      {col}
                     </th>
                   ))}
                 </tr>

@@ -48,9 +48,8 @@ export const RACIK_MARKETS: RacikMarketMeta[] = [
     fallbackCategoryKey: 'sgp-4d',
     fallbackColumnName: 'SGP 4D',
   },
-  { key: 'pools', label: 'HK Pools', categoryKey: 'hk-sgp-sdy', columnName: 'HK' },
   { key: 'lotto', label: 'HK Lotto', categoryKey: 'hk-lotto', columnName: 'HK LOTTO' },
-  { key: 'sdy_6d', label: 'SDY 6D', categoryKey: 'sdy-6d', columnName: 'SDY 6D' },
+  { key: 'pools', label: 'HK Pools', categoryKey: 'hk-sgp-sdy', columnName: 'HK' },
   { key: 'hk_6d', label: 'HK 6D', categoryKey: 'hk-6d', columnName: 'HK 6D' },
 ];
 
