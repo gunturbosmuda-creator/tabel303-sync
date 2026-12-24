@@ -19,6 +19,7 @@ import { RepoFilesView } from './components/RepoFilesView';
 import { ArchitectureView } from './components/ArchitectureView';
 import { SetupGuideView } from './components/SetupGuideView';
 import { RefreshTipsPopup } from './components/RefreshTipsPopup';
+import { AiAssistantWidget } from './components/AiAssistantWidget';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import type { DataSourceOrigin, NavSection, ResultsPayload } from './types';
 import {
@@ -472,7 +473,7 @@ export default function App() {
       {toast && (
         <div
           role={toast.tone === 'error' ? 'alert' : 'status'}
-          className={`fixed bottom-16 right-4 z-50 max-w-sm rounded-lg border px-4 py-2.5 text-xs font-medium shadow-lg backdrop-blur-md transition-opacity md:bottom-5 md:right-5 ${
+          className={`fixed bottom-36 right-4 z-50 max-w-sm rounded-lg border px-4 py-2.5 text-xs font-medium shadow-lg backdrop-blur-md transition-opacity md:bottom-20 md:right-5 ${
             toast.tone === 'error'
               ? 'border-rose-400/45 bg-rose-950/90 text-rose-100'
               : 'border-cyan-400/40 bg-[#0B121D]/95 text-cyan-50'
@@ -481,6 +482,9 @@ export default function App() {
           {toast.message}
         </div>
       )}
+
+      {/* Asisten AI PANEL1302 (otomatis membaca seluruh data live web) */}
+      <AiAssistantWidget payload={effectivePayload} activeNav={activeNav} />
 
       {/* Popup Tips Tampilan Maksimal (Refresh 3x) */}
       <RefreshTipsPopup />
