@@ -179,11 +179,11 @@ export function BosPredictionPanel({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start">
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
           <div
             role="group"
             aria-label="Filter tampilan digit"
-            className="inline-flex items-center rounded-lg border border-white/15 bg-[#070D16]/80 p-0.5 text-[11px] font-semibold"
+            className="inline-flex items-center rounded-lg border border-white/15 bg-[#070D16]/80 p-0.5 text-[11px] font-semibold shrink-0"
           >
             {(['all', '2D', '3D', '4D'] as const).map((mode) => {
               const active = digitFilter === mode;
@@ -192,7 +192,7 @@ export function BosPredictionPanel({
                   key={mode}
                   type="button"
                   onClick={() => setDigitFilter(mode)}
-                  className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                  className={`rounded-md px-2 sm:px-2.5 py-1 transition-colors whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-gradient-to-r from-cyan-500/30 to-amber-500/20 text-white border border-cyan-400/45'
                       : 'text-slate-400 hover:text-slate-200 border border-transparent'
@@ -207,30 +207,37 @@ export function BosPredictionPanel({
           <button
             type="button"
             onClick={() => void handleCopyAll()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition-colors hover:bg-cyan-500/25 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-cyan-100 transition-colors hover:bg-cyan-500/25 whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copiedKey === 'all' ? (
               <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
             ) : (
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {copiedKey === 'all' ? 'Tersalin' : `Salin Semua (${cards.length} Pasaran)`}
+            {copiedKey === 'all' ? (
+              'Tersalin'
+            ) : (
+              <>
+                <span className="sm:hidden">Salin Semua</span>
+                <span className="hidden sm:inline">Salin Semua ({cards.length} Pasaran)</span>
+              </>
+            )}
           </button>
         </div>
       </div>
 
-      {/* Filter Pasaran (selaras dengan tab Panel Data) */}
+      {/* Filter Pasaran (1 baris geser samping di HP, wrap rapi di desktop) */}
       <div
         role="tablist"
         aria-label="Filter pasaran Predix"
-        className="flex flex-wrap items-center gap-1.5"
+        className="no-scrollbar flex flex-nowrap overflow-x-auto items-center gap-1.5 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
       >
         <button
           type="button"
           role="tab"
           aria-selected={marketFilter === 'all'}
           onClick={() => setMarketFilter('all')}
-          className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold tracking-wide transition-colors cursor-pointer ${
+          className={`whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-bold tracking-wide transition-colors cursor-pointer ${
             marketFilter === 'all'
               ? 'border-cyan-400/60 bg-gradient-to-r from-cyan-500/25 to-amber-500/15 text-white'
               : 'border-white/10 bg-[#0D1626]/70 text-slate-300 hover:border-white/25 hover:text-white'
@@ -247,7 +254,7 @@ export function BosPredictionPanel({
               role="tab"
               aria-selected={active}
               onClick={() => setMarketFilter(c.key)}
-              className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold tracking-wide transition-colors cursor-pointer ${
+              className={`whitespace-nowrap shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-bold tracking-wide transition-colors cursor-pointer ${
                 active
                   ? 'border-cyan-400/60 bg-gradient-to-r from-cyan-500/25 to-amber-500/15 text-white'
                   : 'border-white/10 bg-[#0D1626]/70 text-slate-300 hover:border-white/25 hover:text-white'

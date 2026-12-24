@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, X } from 'lucide-react';
 import type { ResultsPayload } from '../types';
 import { copyToClipboard } from '../utils/dataUtils';
 import {
@@ -92,14 +92,18 @@ function BosSectionCard({
     <section className="overflow-hidden rounded-xl hud-panel">
       <div aria-hidden="true" className="h-[2px] w-full hud-top-accent opacity-80" />
       {/* Header Bos */}
-      <div className="flex flex-col gap-2 border-b border-cyan-400/15 bg-[#070D16]/75 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 border-b border-cyan-400/15 bg-[#070D16]/75 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
         <div>
           <h2 className="text-lg font-bold tracking-tight text-white">
             Bos {result.bos.name}
           </h2>
           <p className="mt-0.5 text-xs text-slate-400">
-            {month.monthLabel} · Data {month.firstDate ?? '-'} s.d. {month.lastDate ?? '-'} ·{' '}
-            {month.drawCount} hari keluar ({month.totalPairs} pasangan depan/tengah/belakang)
+            {month.monthLabel}
+            <span className="hidden sm:inline">
+              {' '}· Data {month.firstDate ?? '-'} s.d. {month.lastDate ?? '-'}
+            </span>
+            {' '}· {month.drawCount} hari ({month.totalPairs} pasang
+            <span className="hidden sm:inline"> depan/tengah/belakang</span>)
           </p>
         </div>
 
@@ -126,7 +130,7 @@ function BosSectionCard({
       {/* 3 Ringkasan Khusus Bos Ini */}
       <div className="grid grid-cols-1 divide-y divide-white/10 border-b border-white/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {/* Belum Dikeluarkan */}
-        <div className="p-4 sm:p-5">
+        <div className="p-3.5 sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-xs font-semibold text-white">
@@ -161,7 +165,7 @@ function BosSectionCard({
         </div>
 
         {/* Paling Banyak */}
-        <div className="p-4 sm:p-5">
+        <div className="p-3.5 sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-xs font-semibold text-white">
@@ -217,7 +221,7 @@ function BosSectionCard({
         </div>
 
         {/* Paling Sedikit */}
-        <div className="p-4 sm:p-5">
+        <div className="p-3.5 sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-xs font-semibold text-white">
@@ -255,7 +259,7 @@ function BosSectionCard({
       </div>
 
       {/* Grid Penuh 00–99 dengan Warna Kontras Tinggi */}
-      <div className="p-4 sm:p-5">
+      <div className="p-3.5 sm:p-5">
         <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
           {month.entries.map((entry) => {
             const isSelected = selectedNumber === entry.number;
@@ -360,6 +364,7 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
   const [bosFilter, setBosFilter] = useState<BosFilter>('semua');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>('');
   const [gridFilter, setGridFilter] = useState<GridFilter>('semua');
+  const [showGaskanInfo, setShowGaskanInfo] = useState(false);
 
   const allResults = useMemo(
     () => BOS_LIST.map((bos) => calculateBosQuotas(payload, bos)),
@@ -390,26 +395,89 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header & Filter Global */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
-            Gaskan
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Data terpisah untuk masing-masing Bos (HK Pools, HK Lotto, SDY Pools, SDY Lotto) · Awal bulan jatah 2 per angka 00–99 · Terakhir diperbarui{' '}
-            <span className="font-mono tabular-nums text-slate-200">
-              {payload.last_updated}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
+              Gaskan
+            </h1>
+            {availableMonths.length > 0 && (
+              <select
+                aria-label="Pilih bulan"
+                value={activeMonthKey}
+                onChange={(e) => setSelectedMonthKey(e.target.value)}
+                className="shrink-0 rounded-lg border border-white/15 bg-[#0F172A] px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 cursor-pointer lg:hidden"
+              >
+                {availableMonths.map((m) => (
+                  <option key={m.monthKey} value={m.monthKey}>
+                    {m.monthLabel}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowGaskanInfo((prev) => !prev)}
+              aria-expanded={showGaskanInfo}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                showGaskanInfo
+                  ? 'border-amber-300/45 bg-amber-400/15 text-amber-100'
+                  : 'border-white/15 bg-white/[0.05] text-slate-300 hover:border-cyan-400/35 hover:text-white'
+              }`}
+            >
+              {showGaskanInfo ? (
+                <EyeOff className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+              ) : (
+                <Eye className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+              )}
+              Apa itu Gaskan?
+            </button>
+
+            <span className="text-[11px] text-slate-400">
+              <span className="hidden sm:inline">Diperbarui </span>
+              <span className="font-mono tabular-nums text-slate-200">
+                {payload.last_updated}
+              </span>
             </span>
-          </p>
+          </div>
+
+          {showGaskanInfo && (
+            <div className="mt-2 max-w-xl space-y-2 rounded-xl border border-amber-300/20 bg-white/[0.04] px-3 py-2.5 text-xs leading-relaxed text-slate-200">
+              <p>
+                Melacak sisa jatah kuota awal 2 per angka (00–99) tiap bulan secara terpisah untuk 4 Bos (HK Pools, HK Lotto, SDY Pools, SDY Lotto).
+              </p>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] text-slate-300 sm:flex sm:flex-wrap">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[#94A3B8] bg-white" aria-hidden="true" />
+                  Putih: belum (sisa 2)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[#1E40AF] bg-[#1D4ED8]" aria-hidden="true" />
+                  Biru: 1× (sisa 1)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[#B91C1C] bg-[#DC2626]" aria-hidden="true" />
+                  Merah: habis (2×)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[#CA8A04] bg-[#FACC15]" aria-hidden="true" />
+                  Kuning: pinjam bulan depan
+                </span>
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2 lg:shrink-0 lg:pt-1">
           <div
             role="tablist"
             aria-label="Filter Bos"
-            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.05] p-1 backdrop-blur-md"
+            className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/10 bg-white/[0.05] p-1 backdrop-blur-md"
           >
             {(
               [
@@ -445,7 +513,7 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
               aria-label="Pilih bulan"
               value={activeMonthKey}
               onChange={(e) => setSelectedMonthKey(e.target.value)}
-              className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-2 text-xs font-medium text-slate-100 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 cursor-pointer"
+              className="hidden shrink-0 rounded-lg border border-white/15 bg-[#0F172A] px-3 py-2 text-xs font-medium text-slate-100 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 cursor-pointer lg:block"
             >
               {availableMonths.map((m) => (
                 <option key={m.monthKey} value={m.monthKey}>
@@ -458,8 +526,8 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
       </div>
 
       {/* Legenda Warna Kontras Tinggi + Filter Sorotan */}
-      <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-5 py-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-100">
+      <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 backdrop-blur-md sm:px-5 sm:py-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-100 sm:flex">
           <span className="inline-flex items-center gap-2">
             <span className="h-4 w-4 rounded border-2 border-[#94A3B8] bg-white" aria-hidden="true" />
             Putih: Belum keluar (sisa penuh)
@@ -478,26 +546,29 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
           </span>
         </div>
 
-        <div className="flex items-center gap-1 overflow-x-auto">
+        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
           {(
             [
-              { id: 'semua', label: 'Semua' },
-              { id: 'belum', label: 'Belum' },
-              { id: 'sisa', label: 'Sisa 1' },
-              { id: 'habis', label: 'Habis' },
-              { id: 'pinjam', label: 'Pinjam' },
+              { id: 'semua', label: 'Semua', dot: '' },
+              { id: 'belum', label: 'Belum', dot: 'border border-[#94A3B8] bg-white' },
+              { id: 'sisa', label: 'Sisa 1', dot: 'border border-[#1E40AF] bg-[#1D4ED8]' },
+              { id: 'habis', label: 'Habis', dot: 'border border-[#B91C1C] bg-[#DC2626]' },
+              { id: 'pinjam', label: 'Pinjam', dot: 'border border-[#CA8A04] bg-[#FACC15]' },
             ] as const
           ).map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => setGridFilter(f.id)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer sm:py-1 ${
                 gridFilter === f.id
                   ? 'border border-cyan-400/50 bg-cyan-500/25 text-white'
                   : 'text-slate-300 hover:bg-white/[0.08] hover:text-white'
               }`}
             >
+              {f.dot && (
+                <span className={`h-2.5 w-2.5 rounded-sm sm:hidden ${f.dot}`} aria-hidden="true" />
+              )}
               {f.label}
             </button>
           ))}
@@ -505,7 +576,7 @@ export function GaskanView({ payload, onNotify }: GaskanViewProps) {
       </div>
 
       {/* Masing-masing Data Bos (HK Pools, HK Lotto, SDY) */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {visibleResults.map((result) => {
           const month =
             result.months.find((m) => m.monthKey === activeMonthKey) ??

@@ -29,14 +29,14 @@ const QUICK_PROMPTS = [
 ];
 
 /**
- * Render teks jawaban AI dengan format bold (**teks**) dan inline code (`angka`)
+ * Render teks jawaban AI dengan format bold (**teks**), italic (*teks*), dan inline code (`angka`)
  * secara aman menggunakan React nodes tanpa dangerouslySetInnerHTML.
  */
 function renderSafeMessageText(text: string): ReactNode[] {
   const lines = text.split('\n');
   return lines.map((line, lineIdx) => {
     const parts: ReactNode[] = [];
-    const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
     let lastIdx = 0;
     let match: RegExpExecArray | null;
     let partIdx = 0;
@@ -60,6 +60,12 @@ function renderSafeMessageText(text: string): ReactNode[] {
           >
             {token.slice(1, -1)}
           </code>
+        );
+      } else if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
+        parts.push(
+          <em key={`i-${lineIdx}-${partIdx}`} className="italic text-slate-100">
+            {token.slice(1, -1)}
+          </em>
         );
       }
       lastIdx = match.index + token.length;
@@ -182,7 +188,7 @@ export function AiAssistantWidget({ payload, activeNav }: AiAssistantWidgetProps
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Buka Asisten AI PANEL1302"
-          className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full border border-amber-300/60 bg-gradient-to-r from-[#121D33] via-[#0F2438] to-[#211C12] px-3.5 py-2.5 text-xs font-bold text-white shadow-[0_8px_28px_rgba(245,197,66,0.22)] transition-all duration-200 hover:scale-[1.03] hover:border-cyan-300/75 active:scale-95 cursor-pointer md:bottom-5 md:right-5"
+          className="fixed bottom-[68px] right-3 z-40 flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-amber-300/60 bg-gradient-to-r from-[#121D33]/95 via-[#0F2438]/95 to-[#211C12]/95 text-xs font-bold text-white shadow-[0_6px_22px_rgba(245,197,66,0.25)] backdrop-blur-md transition-all duration-200 hover:scale-[1.04] hover:border-cyan-300/75 active:scale-95 cursor-pointer sm:bottom-20 sm:right-4 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2.5 md:bottom-5 md:right-5"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-amber-300/30 to-cyan-300/30 border border-amber-200/45">
             <Sparkles className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
@@ -241,9 +247,9 @@ export function AiAssistantWidget({ payload, activeNav }: AiAssistantWidgetProps
             {messages.length === 0 && (
               <div className="space-y-3 py-2">
                 <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs leading-relaxed text-slate-300">
-                  Halo! Saya bisa langsung membaca seluruh data live di{' '}
-                  <strong className="text-cyan-200">Panel Data</strong>,{' '}
-                  <strong className="text-cyan-200">Gaskan</strong>, dan{' '}
+                  Halo! Saya bisa membaca seluruh histori lengkap{' '}
+                  <strong className="text-cyan-200">Panel Data</strong>, akumulasi bulanan{' '}
+                  <strong className="text-cyan-200">Gaskan</strong>, analitik 2D/ekor/digit, serta 5 logika{' '}
                   <strong className="text-amber-200">Predix</strong> (4 pasaran · 2D/3D/4D).
                   Mau tanya apa sekarang?
                 </div>

@@ -287,93 +287,97 @@ export function DataPanel({
 
   return (
     <div className="space-y-6">
-      {/* PANEL1302 Royal Gold · Pearl · Cyan Hero Banner */}
+      {/* Compact Gold · Pearl · Cyan Hero Banner with Lucky Cat GIF */}
       <section className="relative overflow-hidden rounded-2xl hud-panel">
         <div aria-hidden="true" className="h-[2px] w-full hud-top-accent" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_120%_at_12%_50%,rgba(245,197,66,0.1),transparent_70%),radial-gradient(45%_120%_at_92%_50%,rgba(34,211,238,0.1),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(45%_120%_at_90%_50%,rgba(245,197,66,0.16),transparent_68%),radial-gradient(42%_120%_at_8%_50%,rgba(34,211,238,0.1),transparent_70%)]"
         />
-        <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <img
-              src="/assets/aistudio/Gemini_Generated_Image__4__5225b818.png"
-              alt="Logo PANEL1302"
-              className="h-24 w-auto shrink-0 self-start object-contain sm:h-28 sm:self-center hud-logo-glow"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-2.5">
-                <h1 className="text-2xl font-extrabold tracking-[0.06em] text-white sm:text-3xl">
-                  PANEL<span className="text-amber-300">1302</span>
-                </h1>
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-300">
-                  Tabel303 Sync
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-slate-300">
-                Panel data keluaran harian HK Pools, HK Lotto, SGP, dan SDY tersinkronisasi otomatis.
+        <div className="relative flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0 flex-1 space-y-2.5">
+            <div>
+              <h1 className="text-lg font-extrabold tracking-tight text-white sm:text-2xl">
+                Hasil Keluaran <span className="text-amber-300">Harian</span>
+              </h1>
+              <p className="mt-0.5 text-xs text-slate-300 sm:text-sm">
+                <span className="font-medium text-cyan-300">HK Pools · HK Lotto · SGP · SDY</span>
+                <span className="hidden sm:inline text-slate-400"> · tersinkronisasi otomatis WIB</span>
               </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={(e) => void handleFetchUrl(e)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/50 bg-gradient-to-r from-amber-400/20 to-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:border-amber-200/80 hover:from-amber-400/30 hover:to-amber-500/25 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer sm:px-3.5 sm:py-2"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 text-amber-300 ${isLoading ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                {isLoading ? 'Memuat...' : 'Muat Ulang'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadAllCsv}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-50 transition-colors hover:border-cyan-200/70 hover:bg-cyan-500/25 whitespace-nowrap shrink-0 cursor-pointer sm:px-3.5 sm:py-2"
+              >
+                <Download className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+                <span className="sm:hidden">Unduh CSV</span>
+                <span className="hidden sm:inline">Unduh Semua CSV</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={(e) => void handleFetchUrl(e)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/50 bg-gradient-to-r from-amber-400/20 to-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-100 transition-colors hover:border-amber-200/80 hover:from-amber-400/30 hover:to-amber-500/25 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 text-amber-300 ${isLoading ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              {isLoading ? 'Memuat...' : 'Muat Ulang'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownloadAllCsv}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-50 transition-colors hover:border-cyan-200/70 hover:bg-cyan-500/25 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
-              Unduh Semua CSV
-            </button>
+          <div className="relative shrink-0">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(245,197,66,0.22),transparent_68%)]"
+            />
+            <img
+              src="/assets/aistudio/giphy_7ff9f6c1.gif"
+              alt="Kucing hoki PANEL1302"
+              className="relative h-24 w-24 object-contain mix-blend-screen select-none pointer-events-none sm:h-28 sm:w-28"
+            />
           </div>
         </div>
       </section>
 
       {/* Summary Strip (Gold · Pearl · Cyan Glass) */}
       <div className="grid grid-cols-2 divide-y divide-amber-300/15 rounded-xl hud-panel sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="px-5 py-4">
-          <div className="text-xs text-slate-400">Terakhir diperbarui</div>
-          <div className="mt-1 font-mono text-sm font-semibold text-cyan-200 tabular-nums">
+        <div className="px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+          <div className="text-[11px] sm:text-xs text-slate-400">Terakhir diperbarui</div>
+          <div className="mt-0.5 font-mono text-xs sm:text-sm font-semibold text-cyan-200 tabular-nums">
             {payload.last_updated}
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-xs text-slate-400">Total baris tersimpan</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-white tabular-nums">
+        <div className="px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+          <div className="text-[11px] sm:text-xs text-slate-400">Total baris</div>
+          <div className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-white tabular-nums">
             {stats.rowCount}
-            <span className="ml-1.5 font-sans text-xs font-normal text-slate-400">
-              dari {stats.categoryCount} kategori
+            <span className="ml-1.5 font-sans text-[11px] sm:text-xs font-normal text-slate-400">
+              / {stats.categoryCount} kategori
             </span>
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-xs text-slate-400">Hasil resmi terisi</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-emerald-300 tabular-nums">
+        <div className="px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+          <div className="text-[11px] sm:text-xs text-slate-400">Hasil terisi</div>
+          <div className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-emerald-300 tabular-nums">
             {stats.officialCellCount}
-            <span className="ml-1.5 font-sans text-xs font-normal text-slate-400">
+            <span className="ml-1.5 font-sans text-[11px] sm:text-xs font-normal text-slate-400">
               angka
             </span>
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-xs text-slate-400">Menunggu hasil (-)</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-amber-300 tabular-nums">
+        <div className="px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+          <div className="text-[11px] sm:text-xs text-slate-400">Menunggu (-)</div>
+          <div className="mt-0.5 font-mono text-base sm:text-lg font-semibold text-amber-300 tabular-nums">
             {stats.pendingCellCount}
-            <span className="ml-1.5 font-sans text-xs font-normal text-slate-400">
-              sel kosong
+            <span className="ml-1.5 font-sans text-[11px] sm:text-xs font-normal text-slate-400">
+              sel
             </span>
           </div>
         </div>

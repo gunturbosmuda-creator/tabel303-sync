@@ -309,9 +309,12 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Gold-Cyan Date Chip */}
-          <div className="hidden sm:flex items-center gap-2 shrink-0 text-[11px] font-mono tabular-nums">
-            <span className="rounded-md border border-amber-300/30 bg-gradient-to-r from-amber-400/10 to-cyan-400/10 px-2.5 py-1 text-amber-100">
+          {/* Zone 3: Gold-Cyan Date Chip (compact time on mobile, full timestamp on sm+) */}
+          <div className="flex items-center gap-2 shrink-0 text-[10px] sm:text-[11px] font-mono tabular-nums">
+            <span className="sm:hidden rounded-md border border-amber-300/30 bg-gradient-to-r from-amber-400/10 to-cyan-400/10 px-2 py-1 text-amber-100">
+              {effectivePayload.last_updated.match(/\d{2}:\d{2}/)?.[0] ?? 'Live'} WIB
+            </span>
+            <span className="hidden sm:inline-block rounded-md border border-amber-300/30 bg-gradient-to-r from-amber-400/10 to-cyan-400/10 px-2.5 py-1 text-amber-100">
               {effectivePayload.last_updated}
             </span>
           </div>

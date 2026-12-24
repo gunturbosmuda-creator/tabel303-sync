@@ -30,7 +30,7 @@ function crowdCellClasses(
   dimmed: boolean
 ): string {
   const base =
-    'relative flex flex-col items-center justify-center rounded-lg border py-1.5 text-xs font-semibold tabular-nums transition-all cursor-pointer select-none';
+    'relative flex min-h-[38px] flex-col items-center justify-center rounded-lg border py-1.5 text-xs font-semibold tabular-nums transition-all cursor-pointer select-none';
   const ring = selected ? ' ring-2 ring-white/85 scale-[1.03] z-10' : '';
   const dim = dimmed ? ' opacity-20' : ' hover:brightness-110';
 
@@ -637,7 +637,8 @@ export function CrowdPanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-10 gap-1 sm:gap-1.5">
+          <div className="overflow-x-auto pb-1">
+          <div className="grid min-w-[380px] grid-cols-10 gap-1 sm:min-w-0 sm:gap-1.5">
             {result.entries.map((entry) => {
               const dimmed =
                 heatmapFilter === 'super_crowd'
@@ -671,6 +672,7 @@ export function CrowdPanel({
                 </button>
               );
             })}
+          </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/10 pt-2.5 text-[11px] text-slate-300">

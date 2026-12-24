@@ -72,6 +72,19 @@ const DEFAULT_CONFIG: PredixConfig = {
 const LP_CONFIG_STORAGE_KEY = 'predix_lowest_payout_tickets_v1';
 const VISIBLE_LOGICS_STORAGE_KEY = 'predix_visible_logics_v1';
 
+const SHORT_LOGIC_INFO: Record<string, string> = {
+  logika_hedge:
+    'Memilih angka paling sepi dengan bobot 2 arah lintas 3 bos, lalu membentuk pasangan sepi dan penyeimbang.',
+  logika_hedge_100:
+    'Memilih angka paling sepi secara langsung dengan bobot setara 3 bos (tanpa alur 2 tahap dibalik).',
+  logika_crowd:
+    'Memetakan angka paling ramai dengan bobot 2 arah lintas 3 bos beserta status blokir di logika hedge.',
+  logika_crowd_100:
+    'Memetakan angka paling ramai secara langsung dengan bobot setara 3 bos, dibandingkan ke HEDGE 100%.',
+  logika_lowest_payout:
+    'Menghitung angka dengan perkiraan beban bayar terendah untuk menjaga batas eksposur dan risiko.',
+};
+
 function loadVisibleLogicIds(): string[] {
   const allIds = PREDIX_ENGINES.map((e) => e.id);
   try {
@@ -119,7 +132,7 @@ function copyTextFallback(text: string): Promise<void> {
 
 function cellClasses(status: HedgeCellStatus, selected: boolean, dimmed: boolean): string {
   const base =
-    'relative flex flex-col items-center justify-center rounded-lg border py-2 text-xs font-semibold tabular-nums transition-all cursor-pointer select-none';
+    'relative flex min-h-[38px] flex-col items-center justify-center rounded-lg border py-2 text-xs font-semibold tabular-nums transition-all cursor-pointer select-none';
   const ring = selected ? ' ring-2 ring-white/80 scale-[1.03] z-10' : '';
   const dim = dimmed ? ' opacity-20' : ' hover:brightness-110';
 
@@ -362,6 +375,8 @@ export function PredixView({
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showPluginModal, setShowPluginModal] = useState(false);
   const [showFormulaDetails, setShowFormulaDetails] = useState(false);
+  const [showMobileTools, setShowMobileTools] = useState(false);
+  const [showLogicInfo, setShowLogicInfo] = useState(false);
 
   const [snapshots, setSnapshots] = useState<PredixSnapshot[]>(() =>
     activeEngine.loadSnapshots()
@@ -371,6 +386,7 @@ export function PredixView({
   useEffect(() => {
     setSnapshots(activeEngine.loadSnapshots());
     setOpenedSnapshot(null);
+    setShowLogicInfo(false);
   }, [activeEngine]);
 
   const isHedge100Engine = activeEngine.id === 'logika_hedge_100';
@@ -631,61 +647,63 @@ export function PredixView({
                 </span>
               )}
             </div>
-            {isLowestPayoutEngine ? (
-              <div className="mt-1.5 space-y-1.5 text-xs sm:text-sm text-slate-300">
-                <p className="font-medium text-slate-100">
-                  {activeEngine.description}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowLogicInfo((prev) => !prev)}
+                aria-expanded={showLogicInfo}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                  showLogicInfo
+                    ? 'border-amber-300/45 bg-amber-400/15 text-amber-100'
+                    : 'border-white/15 bg-white/[0.05] text-slate-300 hover:border-cyan-400/35 hover:text-white'
+                }`}
+              >
+                {showLogicInfo ? (
+                  <EyeOff className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+                )}
+                Apa itu {activeEngine.name}?
+              </button>
+
+              <span className="text-[11px] text-slate-400">
+                <span className="hidden sm:inline">
+                  {openedSnapshot ? openedSnapshot.sourceLabel : activeDataset.sourceLabel} ·{' '}
+                </span>
+                Periode{' '}
+                <span className="text-slate-200">
+                  {openedSnapshot ? openedSnapshot.monthLabel : activeDataset.monthLabel}
+                </span>
+              </span>
+            </div>
+
+            {showLogicInfo && (
+              <div className="mt-2 max-w-xl rounded-xl border border-amber-300/20 bg-white/[0.04] px-3 py-2.5 text-xs leading-relaxed text-slate-200 space-y-1.5">
+                <p>
+                  {SHORT_LOGIC_INFO[activeEngine.id] ?? activeEngine.formulaDoc?.tagline ?? activeEngine.description}
                 </p>
-                <p className="text-xs text-slate-300">
-                  <span className="font-semibold text-indigo-200">Alur ringkas:</span>{' '}
-                  1) Kumpulkan omzet, 2) Simulasikan kewajiban bayar tiap angka, 3) Pilih angka dengan beban bayar terendah.
-                </p>
-                <p className="text-[11px] text-sky-200/90">
-                  <span className="font-semibold">Catatan fallback:</span> Jika data omzet kosong, otomatis pakai perkiraan dari skor keramaian (CrowdScore).
-                </p>
-                <div className="pt-0.5">
+                {isLowestPayoutEngine && (
                   <button
                     type="button"
                     onClick={() => setShowFormulaDetails((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-indigo-200 transition-colors hover:bg-white/[0.1] hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-300 hover:text-indigo-200 cursor-pointer"
                   >
                     {showFormulaDetails ? (
                       <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
                       <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    {showFormulaDetails ? 'Tutup Rumus Teknis' : 'Lihat Rumus Teknis'}
+                    {showFormulaDetails ? 'Tutup rumus teknis' : 'Lihat rumus teknis'}
                   </button>
-                  {showFormulaDetails && (
-                    <div className="mt-2 max-w-2xl rounded-xl border border-indigo-400/25 bg-[#0F172A]/85 p-3 font-mono text-[11px] leading-relaxed text-slate-200 space-y-1 backdrop-blur-md">
-                      <div>H = sum(b_i) &nbsp;(Total omzet / handle)</div>
-                      <div>E_i(s) = b_i × k_m × phi_i(s) &nbsp;(Eksposur per tiket)</div>
-                      <div>P(s) = sum(E_i(s)) &nbsp;(Total kewajiban bayar tiap hasil s)</div>
-                      <div>Pi(s) = H - P(s) &nbsp;(Laba/rugi bersih)</div>
-                      <div>M(s) = (H - P(s)) / H &nbsp;(Margin keuntungan, H &gt; 0)</div>
-                      <div>s* = argmin P(s) &nbsp;(Kandidat angka dengan bayaran terendah)</div>
-                      <div className="pt-1 text-sky-200/90 font-sans text-[11px]">
-                        Mode Proxy fallback menggunakan alur 2 tahap (SDY → Lotto → Pools lalu Pools → Lotto → SDY) dari CrowdScore.
-                      </div>
-                    </div>
-                  )}
-                </div>
+                )}
+                {isLowestPayoutEngine && showFormulaDetails && (
+                  <div className="rounded-lg border border-indigo-400/25 bg-[#0F172A]/85 p-2.5 font-mono text-[10px] leading-relaxed text-slate-200 space-y-0.5">
+                    <div>H = sum(b_i) · P(s) = sum(E_i(s)) · Pi(s) = H - P(s)</div>
+                    <div>M(s) = (H - P(s)) / H · s* = argmin P(s)</div>
+                  </div>
+                )}
               </div>
-            ) : (
-              <p className="mt-1 text-xs sm:text-sm text-slate-300">
-                {activeEngine.description}
-              </p>
             )}
-            <p className="mt-1 text-[11px] text-slate-400">
-              Sumber aktif:{' '}
-              <span className="text-slate-200">
-                {openedSnapshot ? openedSnapshot.sourceLabel : activeDataset.sourceLabel}
-              </span>{' '}
-              · Periode:{' '}
-              <span className="text-slate-200">
-                {openedSnapshot ? openedSnapshot.monthLabel : activeDataset.monthLabel}
-              </span>
-            </p>
           </div>
 
           <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:w-auto lg:self-start">
@@ -794,8 +812,8 @@ export function PredixView({
           </div>
         </div>
 
-        {/* Sub-Menu / Registry Tab Logika */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+        {/* Sub-Menu / Registry Tab Logika (geser 1 baris di HP, wrap rapi di desktop) */}
+        <div className="no-scrollbar flex flex-nowrap overflow-x-auto items-center gap-2 border-b border-white/10 pb-2.5 sm:flex-wrap sm:overflow-visible sm:pb-3">
           {visibleEngines.map((engine) => {
             const active = engine.id === activeEngine.id;
             const isCrowd = engine.id === 'logika_crowd' || engine.id === 'logika_crowd_100';
@@ -806,7 +824,7 @@ export function PredixView({
                 key={engine.id}
                 type="button"
                 onClick={() => setActiveLogicId(engine.id)}
-                className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   active
                     ? isCrowd
                       ? 'border-red-400/60 bg-red-500/20 text-white shadow-sm'
@@ -833,150 +851,52 @@ export function PredixView({
           <button
             type="button"
             onClick={() => setShowPluginModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-white/25 bg-white/[0.03] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-white/40 hover:bg-white/[0.07] hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-dashed border-white/25 bg-white/[0.03] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-white/40 hover:bg-white/[0.07] hover:text-white cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Tambah Logika
           </button>
         </div>
 
-        {/* Practical Action Toolbar (NO Generate / NO Random / NO Acak Ulang) */}
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-md space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleSyncAndRecalculate()}
-              disabled={isSyncing}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/20 px-3 py-2 text-xs font-medium text-cyan-100 transition-colors hover:bg-cyan-500/30 disabled:opacity-60 cursor-pointer"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              {isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Tabel303'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCalculateAndSave}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/45 bg-emerald-500/25 px-3 py-2 text-xs font-semibold text-emerald-50 transition-colors hover:bg-emerald-500/35 cursor-pointer"
-            >
-              <Save className="h-3.5 w-3.5" aria-hidden="true" />
-              Hitung & Simpan Hasil
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowHistoryModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] cursor-pointer"
-            >
-              <History className="h-3.5 w-3.5" aria-hidden="true" />
-              Riwayat Tersimpan ({snapshots.length})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setManualError(null);
-                setShowManualModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] cursor-pointer"
-            >
-              <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-              Paste Manual
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopySummary}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] cursor-pointer"
-            >
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              Salin Hasil
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset / Bersihkan
-            </button>
-          </div>
-
-          {/* Filter Periode & Aturan CAP */}
-          <div className="grid grid-cols-1 gap-3 border-t border-white/10 pt-3 sm:grid-cols-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-400">
-                Periode Bulan (Tabel303 Sync)
-              </span>
-              <select
-                value={selectedMonthKey}
-                onChange={(e) => {
-                  setSelectedMonthKey(e.target.value);
-                  setManualDataset(null);
-                  setOpenedSnapshot(null);
-                }}
-                disabled={availableMonths.length === 0}
-                className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
-              >
-                {availableMonths.length === 0 ? (
-                  <option value="">Tidak ada periode</option>
-                ) : (
-                  availableMonths.map((m) => (
-                    <option key={m.monthKey} value={m.monthKey}>
-                      {m.monthLabel}
-                    </option>
-                  ))
-                )}
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-400">
-                Total Unit CAP (dibagi rata per pasangan)
-              </span>
-              <input
-                type="number"
-                min={0}
-                step={60}
-                value={config.totalBudgetUnits}
-                onChange={(e) => {
-                  setOpenedSnapshot(null);
-                  setConfig((prev) => ({
-                    ...prev,
-                    totalBudgetUnits: Math.max(0, Number(e.target.value) || 0),
-                  }));
-                }}
-                className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 text-xs text-slate-100 tabular-nums focus:border-cyan-400 focus:outline-none"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-400">
-                Batas Stop-Loss (%)
-              </span>
-              <input
-                type="number"
-                min={5}
-                max={100}
-                step={5}
-                value={config.stopLossPercent}
-                onChange={(e) => {
-                  setOpenedSnapshot(null);
-                  setConfig((prev) => ({
-                    ...prev,
-                    stopLossPercent: Math.min(
-                      100,
-                      Math.max(5, Number(e.target.value) || 30)
-                    ),
-                  }));
-                }}
-                className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 text-xs text-slate-100 tabular-nums focus:border-cyan-400 focus:outline-none"
-              />
-            </label>
-          </div>
+        {/* Baris Aksi Cepat Khusus HP (agar kartu prediksi langsung terlihat di atas) */}
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => void handleSyncAndRecalculate()}
+            disabled={isSyncing}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/20 px-2.5 py-2 text-xs font-semibold text-cyan-100 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            {isSyncing ? 'Sinkron...' : 'Sinkronkan'}
+          </button>
+          <button
+            type="button"
+            onClick={handleCopySummary}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 cursor-pointer whitespace-nowrap"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            Salin
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowMobileTools((prev) => !prev)}
+            aria-expanded={showMobileTools}
+            className={`inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap ${
+              showMobileTools
+                ? 'border-amber-300/50 bg-amber-400/20 text-amber-100'
+                : 'border-white/15 bg-white/[0.06] text-slate-200'
+            }`}
+          >
+            {showMobileTools ? (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            Alat
+          </button>
         </div>
 
         {/* Warning Data Terpotong / Partial */}
@@ -1017,111 +937,7 @@ export function PredixView({
           </div>
         )}
 
-        {/* 4 Pasaran Dynamic Data Summary */}
-        <section
-          aria-label="Ringkasan Sumber Empat Pasaran"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-        >
-          {getPredixMarketSummaries(activeDataset).map((b) => {
-            const dateRange =
-              b.firstDate && b.lastDate
-                ? `${b.firstDate} s.d. ${b.lastDate}`
-                : 'Belum ada rentang';
-            return (
-              <div
-                key={b.key}
-                className="rounded-xl border border-white/10 bg-white/[0.05] p-3.5 backdrop-blur-md space-y-2.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm font-bold text-white">{b.name}</h2>
-                    <p className="text-[11px] text-slate-400">
-                      {b.periodLabel} · {dateRange} ·{' '}
-                      <span className="text-cyan-300 tabular-nums">{b.drawCount} hari</span>
-                    </p>
-                    {b.latestDrawRaw && (
-                      <p className="mt-0.5 text-[11px] text-slate-300">
-                        Keluaran terbaru:{' '}
-                        <span className="font-mono font-semibold text-emerald-300 tabular-nums">
-                          {b.latestDrawRaw}
-                        </span>{' '}
-                        {b.latestDrawDate && (
-                          <span className="text-slate-400">({b.latestDrawDate})</span>
-                        )}
-                      </p>
-                    )}
-                  </div>
-                  {b.isPartial && (
-                    <span className="rounded border border-amber-400/40 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-200">
-                      Partial
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-4 gap-1.5 text-center">
-                  <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
-                    <div className="text-xs font-bold text-emerald-300 tabular-nums">
-                      {b.counts.belum}
-                    </div>
-                    <div className="text-[10px] text-slate-400">Belum</div>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
-                    <div className="text-xs font-bold text-cyan-300 tabular-nums">
-                      {b.counts.sisa}
-                    </div>
-                    <div className="text-[10px] text-slate-400">Sisa 1</div>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
-                    <div className="text-xs font-bold text-rose-300 tabular-nums">
-                      {b.counts.habis}
-                    </div>
-                    <div className="text-[10px] text-slate-400">Habis</div>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
-                    <div className="text-xs font-bold text-amber-300 tabular-nums">
-                      {b.counts.pinjam}
-                    </div>
-                    <div className="text-[10px] text-slate-400">Pinjam</div>
-                  </div>
-                </div>
-
-                <div className="space-y-1 text-[11px]">
-                  <p className="text-slate-300">
-                    <span className="text-rose-300 font-medium">
-                      Paling Banyak ({b.palingBanyak.length}):
-                    </span>{' '}
-                    <span className="tabular-nums text-slate-200">
-                      {b.palingBanyak.length > 0
-                        ? b.palingBanyak
-                            .slice(0, 6)
-                            .map((x) => `${x.number}(${x.count}x)`)
-                            .join(', ')
-                        : '-'}
-                    </span>
-                  </p>
-                  <p className="text-slate-300">
-                    <span className="text-amber-300 font-medium">
-                      Sedikit ({b.sedikit.length}):
-                    </span>{' '}
-                    <span className="tabular-nums text-slate-200">
-                      {b.sedikit.length > 0 ? b.sedikit.slice(0, 8).join(', ') : '-'}
-                    </span>
-                  </p>
-                  <p className="text-slate-300">
-                    <span className="text-emerald-300 font-medium">
-                      Belum 0x ({b.belum.length}):
-                    </span>{' '}
-                    <span className="tabular-nums text-slate-200">
-                      {b.belum.length > 0 ? `${b.belum.slice(0, 8).join(', ')}${b.belum.length > 8 ? '…' : ''}` : '-'}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </section>
-
-        {/* Menu Hasil Prediksi per Bos (otomatis menyesuaikan logika aktif, jam & tanggal WIB) */}
+        {/* Menu Hasil Prediksi per Bos (dinaikkan ke atas agar langsung terlihat di HP Android) */}
         <BosPredictionPanel
           logicId={activeEngine.id}
           logicName={activeEngine.name}
@@ -1129,6 +945,252 @@ export function PredixView({
           result={rawDisplayedResult}
           onNotify={onNotify}
         />
+
+        {/* Toolbar Lengkap, Periode/CAP & Ringkasan 4 Pasaran (ringkas di HP, selalu terbuka di desktop) */}
+        <div className={`${showMobileTools ? 'block' : 'hidden'} md:block space-y-5`}>
+          {/* Practical Action Toolbar (NO Generate / NO Random / NO Acak Ulang) */}
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-md space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleSyncAndRecalculate()}
+                disabled={isSyncing}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/20 px-3 py-2 text-xs font-medium text-cyan-100 transition-colors hover:bg-cyan-500/30 disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                {isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Tabel303'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCalculateAndSave}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/45 bg-emerald-500/25 px-3 py-2 text-xs font-semibold text-emerald-50 transition-colors hover:bg-emerald-500/35 cursor-pointer"
+              >
+                <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                Hitung & Simpan Hasil
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowHistoryModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] cursor-pointer"
+              >
+                <History className="h-3.5 w-3.5" aria-hidden="true" />
+                Riwayat Tersimpan ({snapshots.length})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setManualError(null);
+                  setShowManualModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] cursor-pointer"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
+                Paste Manual
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium text-slate-100 transition-colors hover:bg-white/[0.12] cursor-pointer"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                Salin Hasil
+              </button>
+
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Reset / Bersihkan
+              </button>
+            </div>
+
+            {/* Filter Periode & Aturan CAP */}
+            <div className="grid grid-cols-1 gap-3 border-t border-white/10 pt-3 sm:grid-cols-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-slate-400">
+                  Periode Bulan (Tabel303 Sync)
+                </span>
+                <select
+                  value={selectedMonthKey}
+                  onChange={(e) => {
+                    setSelectedMonthKey(e.target.value);
+                    setManualDataset(null);
+                    setOpenedSnapshot(null);
+                  }}
+                  disabled={availableMonths.length === 0}
+                  className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
+                >
+                  {availableMonths.length === 0 ? (
+                    <option value="">Tidak ada periode</option>
+                  ) : (
+                    availableMonths.map((m) => (
+                      <option key={m.monthKey} value={m.monthKey}>
+                        {m.monthLabel}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-slate-400">
+                  Total Unit CAP (dibagi rata per pasangan)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  step={60}
+                  value={config.totalBudgetUnits}
+                  onChange={(e) => {
+                    setOpenedSnapshot(null);
+                    setConfig((prev) => ({
+                      ...prev,
+                      totalBudgetUnits: Math.max(0, Number(e.target.value) || 0),
+                    }));
+                  }}
+                  className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 text-xs text-slate-100 tabular-nums focus:border-cyan-400 focus:outline-none"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-slate-400">
+                  Batas Stop-Loss (%)
+                </span>
+                <input
+                  type="number"
+                  min={5}
+                  max={100}
+                  step={5}
+                  value={config.stopLossPercent}
+                  onChange={(e) => {
+                    setOpenedSnapshot(null);
+                    setConfig((prev) => ({
+                      ...prev,
+                      stopLossPercent: Math.min(
+                        100,
+                        Math.max(5, Number(e.target.value) || 30)
+                      ),
+                    }));
+                  }}
+                  className="rounded-lg border border-white/15 bg-[#0F172A] px-3 py-1.5 text-xs text-slate-100 tabular-nums focus:border-cyan-400 focus:outline-none"
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* 4 Pasaran Dynamic Data Summary */}
+          <section
+            aria-label="Ringkasan Sumber Empat Pasaran"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {getPredixMarketSummaries(activeDataset).map((b) => {
+              const dateRange =
+                b.firstDate && b.lastDate
+                  ? `${b.firstDate} s.d. ${b.lastDate}`
+                  : 'Belum ada rentang';
+              return (
+                <div
+                  key={b.key}
+                  className="rounded-xl border border-white/10 bg-white/[0.05] p-3.5 backdrop-blur-md space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-bold text-white">{b.name}</h2>
+                      <p className="text-[11px] text-slate-400">
+                        {b.periodLabel} · {dateRange} ·{' '}
+                        <span className="text-cyan-300 tabular-nums">{b.drawCount} hari</span>
+                      </p>
+                      {b.latestDrawRaw && (
+                        <p className="mt-0.5 text-[11px] text-slate-300">
+                          Keluaran terbaru:{' '}
+                          <span className="font-mono font-semibold text-emerald-300 tabular-nums">
+                            {b.latestDrawRaw}
+                          </span>{' '}
+                          {b.latestDrawDate && (
+                            <span className="text-slate-400">({b.latestDrawDate})</span>
+                          )}
+                        </p>
+                      )}
+                    </div>
+                    {b.isPartial && (
+                      <span className="rounded border border-amber-400/40 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-200">
+                        Partial
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-1.5 text-center">
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
+                      <div className="text-xs font-bold text-emerald-300 tabular-nums">
+                        {b.counts.belum}
+                      </div>
+                      <div className="text-[10px] text-slate-400">Belum</div>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
+                      <div className="text-xs font-bold text-cyan-300 tabular-nums">
+                        {b.counts.sisa}
+                      </div>
+                      <div className="text-[10px] text-slate-400">Sisa 1</div>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
+                      <div className="text-xs font-bold text-rose-300 tabular-nums">
+                        {b.counts.habis}
+                      </div>
+                      <div className="text-[10px] text-slate-400">Habis</div>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] py-1.5">
+                      <div className="text-xs font-bold text-amber-300 tabular-nums">
+                        {b.counts.pinjam}
+                      </div>
+                      <div className="text-[10px] text-slate-400">Pinjam</div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 text-[11px]">
+                    <p className="text-slate-300">
+                      <span className="text-rose-300 font-medium">
+                        Paling Banyak ({b.palingBanyak.length}):
+                      </span>{' '}
+                      <span className="tabular-nums text-slate-200">
+                        {b.palingBanyak.length > 0
+                          ? b.palingBanyak
+                              .slice(0, 6)
+                              .map((x) => `${x.number}(${x.count}x)`)
+                              .join(', ')
+                          : '-'}
+                      </span>
+                    </p>
+                    <p className="text-slate-300">
+                      <span className="text-amber-300 font-medium">
+                        Sedikit ({b.sedikit.length}):
+                      </span>{' '}
+                      <span className="tabular-nums text-slate-200">
+                        {b.sedikit.length > 0 ? b.sedikit.slice(0, 8).join(', ') : '-'}
+                      </span>
+                    </p>
+                    <p className="text-slate-300">
+                      <span className="text-emerald-300 font-medium">
+                        Belum 0x ({b.belum.length}):
+                      </span>{' '}
+                      <span className="tabular-nums text-slate-200">
+                        {b.belum.length > 0 ? `${b.belum.slice(0, 8).join(', ')}${b.belum.length > 8 ? '…' : ''}` : '-'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        </div>
 
         {isLowestPayoutEngine && lowestPayoutResult ? (
           <LowestPayoutPanel
@@ -1538,31 +1600,33 @@ export function PredixView({
               </div>
             </div>
 
-            <div className="grid grid-cols-10 gap-1 sm:gap-1.5">
-              {hedgeResult.entries.map((entry) => {
-                const dimmed =
-                  heatmapFilter !== 'all' && entry.status !== heatmapFilter;
-                return (
-                  <button
-                    key={entry.number}
-                    type="button"
-                    onClick={() => setSelectedNumber(entry.number)}
-                    className={cellClasses(
-                      entry.status,
-                      selectedNumber === entry.number,
-                      dimmed
-                    )}
-                    title={`${entry.number} — ${entry.reason}`}
-                  >
-                    <span>{entry.number}</span>
-                    {entry.inPair && (
-                      <span className="mt-0.5 text-[8px] font-semibold leading-none opacity-90">
-                        {entry.inPair}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <div className="overflow-x-auto pb-1">
+              <div className="grid min-w-[380px] grid-cols-10 gap-1 sm:min-w-0 sm:gap-1.5">
+                {hedgeResult.entries.map((entry) => {
+                  const dimmed =
+                    heatmapFilter !== 'all' && entry.status !== heatmapFilter;
+                  return (
+                    <button
+                      key={entry.number}
+                      type="button"
+                      onClick={() => setSelectedNumber(entry.number)}
+                      className={cellClasses(
+                        entry.status,
+                        selectedNumber === entry.number,
+                        dimmed
+                      )}
+                      title={`${entry.number} — ${entry.reason}`}
+                    >
+                      <span>{entry.number}</span>
+                      {entry.inPair && (
+                        <span className="mt-0.5 text-[8px] font-semibold leading-none opacity-90">
+                          {entry.inPair}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Legenda warna status */}
