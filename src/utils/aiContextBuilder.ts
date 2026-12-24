@@ -89,7 +89,7 @@ export function buildSiteContextForAi(
     }
   }
 
-  // 3. Prediksi Predix saat ini untuk 4 pasaran & 3 logika aktif
+  // 3. Prediksi Predix saat ini untuk 4 pasaran & seluruh logika aktif
   try {
     const dataset = buildDatasetFromTabel303(payload);
     lines.push(`[PREDIX ${dataset.monthLabel}]`);

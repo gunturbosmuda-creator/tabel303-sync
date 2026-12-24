@@ -540,8 +540,8 @@ export function buildBosPredictions(params: {
       .map((h) => h.number);
     const bosSedikitPool = [...bos.sedikit].sort((a, b) => mixRank(seed, a) - mixRank(seed, b));
 
-    // 1. LOGIKA HEDGE
-    if (logicId === 'logika_hedge') {
+    // 1. LOGIKA HEDGE & HEDGE 100%
+    if (logicId === 'logika_hedge' || logicId === 'logika_hedge_100') {
       const hRes = result as HedgeResult;
       const crossCold = hRes.hedgeCandidates
         .filter((e) => !bosHotSet.has(e.number) && bos.belum.includes(e.number))
@@ -589,13 +589,16 @@ export function buildBosPredictions(params: {
         pred4D,
         secondaryLabel: 'Hindari Panas',
         secondaryNumbers: hotAnchor.slice(0, 4),
-        note: `Prioritas angka belum keluar di ${meta.title} + sepi lintas bos.`,
+        note:
+          logicId === 'logika_hedge_100'
+            ? `Mode langsung tanpa alur 2 tahap: angka belum keluar di ${meta.title} + sepi setara lintas bos.`
+            : `Prioritas angka belum keluar di ${meta.title} + sepi lintas bos.`,
         copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nPasangan: ${allPairs.map((p) => `${p.tag} ${p.value}`).join(', ')}\n2D Utama: ${topCold.join(', ')}\n3D: ${pred3D.join(', ')}\n4D: ${pred4D.join(', ')}\nHindari Panas: ${hotAnchor.slice(0, 4).join(', ')}`,
       };
     }
 
-    // 2. LOGIKA CROWD
-    if (logicId === 'logika_crowd') {
+    // 2. LOGIKA CROWD & crowd100%
+    if (logicId === 'logika_crowd' || logicId === 'logika_crowd_100') {
       const cRes = result as CrowdResult;
       const bosCrowd = cRes.entries
         .filter((e) => e.zone !== 'neutral' && (bosHotSet.has(e.number) || e.crowdScore >= 12))
@@ -642,7 +645,10 @@ export function buildBosPredictions(params: {
         pred4D,
         secondaryLabel: 'Penyeimbang Sepi',
         secondaryNumbers: calmCounter,
-        note: `Fokus pantau eksposur ramai pada ${meta.title} (${bos.palingBanyak.length} hot spot).`,
+        note:
+          logicId === 'logika_crowd_100'
+            ? `Mode langsung tanpa alur 2 tahap: fokus pantau keramaian murni pada ${meta.title} (${bos.palingBanyak.length} hot spot).`
+            : `Fokus pantau eksposur ramai pada ${meta.title} (${bos.palingBanyak.length} hot spot).`,
         copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nRef Crowd: ${refPairs.map((p) => `${p.tag} ${p.value}`).join(', ')}\n2D Hot Spot: ${hotTop.join(', ')}\n3D: ${pred3D.join(', ')}\n4D: ${pred4D.join(', ')}\nPenyeimbang Sepi: ${calmCounter.join(', ')}`,
       };
     }

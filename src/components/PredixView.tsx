@@ -9,6 +9,7 @@ import {
   ClipboardPaste,
   Copy,
   Eye,
+  EyeOff,
   Flame,
   FlipVertical2,
   Grid3x3,
@@ -69,6 +70,23 @@ const DEFAULT_CONFIG: PredixConfig = {
 };
 
 const LP_CONFIG_STORAGE_KEY = 'predix_lowest_payout_tickets_v1';
+const VISIBLE_LOGICS_STORAGE_KEY = 'predix_visible_logics_v1';
+
+function loadVisibleLogicIds(): string[] {
+  const allIds = PREDIX_ENGINES.map((e) => e.id);
+  try {
+    const raw = localStorage.getItem(VISIBLE_LOGICS_STORAGE_KEY);
+    if (!raw) return allIds;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return allIds;
+    const valid = parsed.filter(
+      (id): id is string => typeof id === 'string' && allIds.includes(id)
+    );
+    return valid.length > 0 ? valid : allIds;
+  } catch {
+    return allIds;
+  }
+}
 
 const DEFAULT_LP_CONFIG: LowestPayoutConfig = {
   spaceMode: '2D',
@@ -211,8 +229,82 @@ export function PredixView({
   onOpenAlurLogika,
   onNotify,
 }: PredixViewProps) {
-  const [activeLogicId, setActiveLogicId] = useState<string>(PREDIX_ENGINES[0].id);
+  const [visibleLogicIds, setVisibleLogicIds] = useState<string[]>(() =>
+    loadVisibleLogicIds()
+  );
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const settingsMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const visibleEngines = useMemo(() => {
+    const filtered = PREDIX_ENGINES.filter((e) => visibleLogicIds.includes(e.id));
+    return filtered.length > 0 ? filtered : PREDIX_ENGINES;
+  }, [visibleLogicIds]);
+
+  const [activeLogicId, setActiveLogicId] = useState<string>(() => {
+    const initial = loadVisibleLogicIds();
+    return initial[0] ?? PREDIX_ENGINES[0].id;
+  });
   const activeEngine = useMemo(() => getPredixEngineById(activeLogicId), [activeLogicId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VISIBLE_LOGICS_STORAGE_KEY, JSON.stringify(visibleLogicIds));
+    } catch {
+      // Abaikan bila localStorage penuh
+    }
+  }, [visibleLogicIds]);
+
+  useEffect(() => {
+    if (
+      visibleEngines.length > 0 &&
+      !visibleEngines.some((e) => e.id === activeLogicId)
+    ) {
+      setActiveLogicId(visibleEngines[0].id);
+    }
+  }, [visibleEngines, activeLogicId]);
+
+  useEffect(() => {
+    if (!showSettingsMenu) return;
+    function handleOutside(event: MouseEvent) {
+      if (
+        settingsMenuRef.current &&
+        !settingsMenuRef.current.contains(event.target as Node)
+      ) {
+        setShowSettingsMenu(false);
+      }
+    }
+    function handleEsc(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setShowSettingsMenu(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [showSettingsMenu]);
+
+  function handleToggleLogicVisibility(logicId: string) {
+    setVisibleLogicIds((prev) => {
+      const exists = prev.includes(logicId);
+      if (exists) {
+        if (prev.length <= 1) {
+          onNotify('Minimal 1 logika harus tetap ditampilkan di Predix.', 'error');
+          return prev;
+        }
+        return prev.filter((id) => id !== logicId);
+      }
+      return PREDIX_ENGINES.map((e) => e.id).filter(
+        (id) => id === logicId || prev.includes(id)
+      );
+    });
+  }
+
+  function handleShowAllLogics() {
+    setVisibleLogicIds(PREDIX_ENGINES.map((e) => e.id));
+  }
 
   const availableMonths = useMemo(() => getAvailablePredixMonths(payload), [payload]);
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(
@@ -281,7 +373,9 @@ export function PredixView({
     setOpenedSnapshot(null);
   }, [activeEngine]);
 
-  const isCrowdEngine = activeEngine.id === 'logika_crowd';
+  const isHedge100Engine = activeEngine.id === 'logika_hedge_100';
+  const isCrowd100Engine = activeEngine.id === 'logika_crowd_100';
+  const isCrowdEngine = activeEngine.id === 'logika_crowd' || isCrowd100Engine;
   const isLowestPayoutEngine = activeEngine.id === 'logika_lowest_payout';
 
   const effectiveConfig = useMemo<PredixConfig>(
@@ -594,7 +688,7 @@ export function PredixView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 lg:w-auto lg:self-start">
             {onOpenAlurLogika && (
               <button
                 type="button"
@@ -605,6 +699,88 @@ export function PredixView({
                 Alur &amp; Rumus
               </button>
             )}
+            <div ref={settingsMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setShowSettingsMenu((prev) => !prev)}
+                aria-expanded={showSettingsMenu}
+                aria-haspopup="menu"
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  showSettingsMenu
+                    ? 'border-amber-300/60 bg-amber-400/20 text-amber-100'
+                    : 'border-white/15 bg-white/[0.06] text-slate-200 hover:border-amber-300/40 hover:bg-white/[0.1] hover:text-white'
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                Pengaturan
+              </button>
+
+              {showSettingsMenu && (
+                <div
+                  role="menu"
+                  aria-label="Pengaturan tampilkan atau sembunyikan logika Predix"
+                  className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-amber-300/25 bg-[#0C1528]/95 p-3 text-slate-100 shadow-2xl backdrop-blur-xl space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                      <Eye className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                      Tampilkan Logika
+                    </span>
+                    <span className="text-[10px] text-slate-400 tabular-nums">
+                      {visibleEngines.length}/{PREDIX_ENGINES.length} aktif
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {PREDIX_ENGINES.map((engine) => {
+                      const checked = visibleLogicIds.includes(engine.id);
+                      const isOnlyOneLeft = checked && visibleLogicIds.length <= 1;
+                      return (
+                        <label
+                          key={engine.id}
+                          className={`flex items-center justify-between gap-2.5 rounded-lg border px-2.5 py-2 text-xs transition-colors ${
+                            checked
+                              ? 'border-amber-300/25 bg-white/[0.06] text-white'
+                              : 'border-white/10 bg-white/[0.02] text-slate-400'
+                          } ${isOnlyOneLeft ? 'cursor-not-allowed opacity-75' : 'cursor-pointer hover:bg-white/[0.1]'}`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={isOnlyOneLeft}
+                              onChange={() => handleToggleLogicVisibility(engine.id)}
+                              className="h-4 w-4 rounded border-white/30 bg-[#0A111F] accent-amber-400 cursor-pointer disabled:cursor-not-allowed"
+                            />
+                            <span className="truncate font-medium">{engine.name}</span>
+                          </span>
+                          {checked ? (
+                            <Eye className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                          ) : (
+                            <EyeOff className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2">
+                    <span className="text-[10px] text-slate-400">
+                      Minimal 1 logika aktif
+                    </span>
+                    {visibleEngines.length < PREDIX_ENGINES.length && (
+                      <button
+                        type="button"
+                        onClick={handleShowAllLogics}
+                        className="text-[11px] font-medium text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                      >
+                        Tampilkan semua
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
             {openedSnapshot && (
               <button
                 type="button"
@@ -620,9 +796,10 @@ export function PredixView({
 
         {/* Sub-Menu / Registry Tab Logika */}
         <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
-          {PREDIX_ENGINES.map((engine) => {
+          {visibleEngines.map((engine) => {
             const active = engine.id === activeEngine.id;
-            const isCrowd = engine.id === 'logika_crowd';
+            const isCrowd = engine.id === 'logika_crowd' || engine.id === 'logika_crowd_100';
+            const isHedge100 = engine.id === 'logika_hedge_100';
             const isLowest = engine.id === 'logika_lowest_payout';
             return (
               <button
@@ -635,7 +812,9 @@ export function PredixView({
                       ? 'border-red-400/60 bg-red-500/20 text-white shadow-sm'
                       : isLowest
                         ? 'border-indigo-400/60 bg-indigo-500/25 text-white shadow-sm'
-                        : 'border-cyan-400/60 bg-cyan-500/20 text-white shadow-sm'
+                        : isHedge100
+                          ? 'border-emerald-400/60 bg-emerald-500/25 text-white shadow-sm'
+                          : 'border-cyan-400/60 bg-cyan-500/20 text-white shadow-sm'
                     : 'border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
                 }`}
               >
@@ -966,6 +1145,8 @@ export function PredixView({
             result={crowdResult}
             selectedNumber={selectedNumber}
             onSelectNumber={handlePickNumber}
+            noTwoStage={isCrowd100Engine}
+            hedgeLabel={isCrowd100Engine ? 'HEDGE 100%' : 'logika hedge'}
           />
         ) : (
           hedgeResult && (
@@ -1017,61 +1198,136 @@ export function PredixView({
                   </div>
                 </div>
 
-                {/* Alur 2 Tahap Dibalik */}
-                <div className="lg:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {hedgeResult.stages.map((stage) => (
-                    <div
-                      key={stage.stageNumber}
-                      className="rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-                          <ArrowRightLeft className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
-                          {stage.label}
-                        </h3>
-                        <span className="text-[11px] font-medium text-cyan-200">
-                          {stage.orderLabel}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2 text-xs">
-                        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-300">Irisan 3 Kategori</span>
-                            <span className="font-semibold text-cyan-200 tabular-nums">
-                              {stage.intersectionAllThree.length} angka
-                            </span>
-                          </div>
-                          <p className="mt-1 text-[11px] text-slate-200 tabular-nums leading-relaxed">
-                            {stage.intersectionAllThree.length > 0
-                              ? `${stage.intersectionAllThree.slice(0, 18).join(', ')}${
-                                  stage.intersectionAllThree.length > 18 ? '…' : ''
-                                }`
-                              : 'Tidak ada irisan 3 kategori pada data aktif.'}
-                          </p>
-                        </div>
-
-                        <div className="rounded-lg border border-rose-400/25 bg-rose-500/[0.08] p-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-rose-200">
-                              Irisan Paling Banyak & Belum
-                            </span>
-                            <span className="font-semibold text-rose-200 tabular-nums">
-                              {stage.intersectionHotAndCold.length} angka
-                            </span>
-                          </div>
-                          <p className="mt-1 text-[11px] text-rose-100/90 tabular-nums leading-relaxed">
-                            {stage.intersectionHotAndCold.length > 0
-                              ? `${stage.intersectionHotAndCold.slice(0, 18).join(', ')}${
-                                  stage.intersectionHotAndCold.length > 18 ? '…' : ''
-                                }`
-                              : 'Tidak ada bentrok Paling Banyak vs Belum lintas bos.'}
-                          </p>
-                        </div>
-                      </div>
+                {/* Alur 2 Tahap Dibalik atau Ringkasan Mode Langsung HEDGE 100% */}
+                {isHedge100Engine ? (
+                  <div className="lg:col-span-2 rounded-xl border border-emerald-400/25 bg-white/[0.05] p-4 backdrop-blur-md space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                        Mode Langsung (Tanpa Alur 2 Tahap)
+                      </h3>
+                      <span className="text-[11px] font-medium text-emerald-200">
+                        SDY Pools = HK Lotto = HK Pools (1:1:1)
+                      </span>
                     </div>
-                  ))}
-                </div>
+
+                    {(() => {
+                      const belum3 = hedgeResult.hedgeCandidates.filter(
+                        (e) => e.belumBosList.length >= 3
+                      );
+                      const belum2 = hedgeResult.hedgeCandidates.filter(
+                        (e) => e.belumBosList.length === 2
+                      );
+                      const hotMulti = hedgeResult.hotSpots.filter(
+                        (e) => e.hotBosList.length >= 2
+                      );
+                      return (
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-xs">
+                          <div className="rounded-lg border border-emerald-400/30 bg-emerald-500/[0.08] p-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-emerald-200">Sepi 3 Bos</span>
+                              <span className="font-bold text-emerald-100 tabular-nums">
+                                {belum3.length}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-emerald-100/90 tabular-nums leading-relaxed">
+                              {belum3.length > 0
+                                ? `${belum3.slice(0, 14).map((x) => x.number).join(', ')}${belum3.length > 14 ? '…' : ''}`
+                                : 'Belum ada angka Belum di 3 bos.'}
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg border border-cyan-400/25 bg-cyan-500/[0.07] p-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-cyan-200">Sepi 2 Bos</span>
+                              <span className="font-bold text-cyan-100 tabular-nums">
+                                {belum2.length}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-cyan-100/90 tabular-nums leading-relaxed">
+                              {belum2.length > 0
+                                ? `${belum2.slice(0, 14).map((x) => x.number).join(', ')}${belum2.length > 14 ? '…' : ''}`
+                                : 'Tidak ada.'}
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg border border-rose-400/25 bg-rose-500/[0.08] p-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-rose-200">Hot 2–3 Bos</span>
+                              <span className="font-bold text-rose-100 tabular-nums">
+                                {hotMulti.length}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-rose-100/90 tabular-nums leading-relaxed">
+                              {hotMulti.length > 0
+                                ? hotMulti.map((x) => x.number).join(', ')
+                                : 'Belum ada angka Hot di ≥ 2 bos.'}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    <p className="text-[11px] text-slate-400 leading-relaxed">
+                      Tanpa bobot maju/balik dan tanpa bonus irisan lintas tahap Paling Banyak vs Belum. Kandidat sepi murni diurutkan langsung dari jumlah bos Belum terbanyak lalu hash deterministik harian.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="lg:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {hedgeResult.stages.map((stage) => (
+                      <div
+                        key={stage.stageNumber}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                            <ArrowRightLeft className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
+                            {stage.label}
+                          </h3>
+                          <span className="text-[11px] font-medium text-cyan-200">
+                            {stage.orderLabel}
+                          </span>
+                        </div>
+
+                        <div className="space-y-2 text-xs">
+                          <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-slate-300">Irisan 3 Kategori</span>
+                              <span className="font-semibold text-cyan-200 tabular-nums">
+                                {stage.intersectionAllThree.length} angka
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-slate-200 tabular-nums leading-relaxed">
+                              {stage.intersectionAllThree.length > 0
+                                ? `${stage.intersectionAllThree.slice(0, 18).join(', ')}${
+                                    stage.intersectionAllThree.length > 18 ? '…' : ''
+                                  }`
+                                : 'Tidak ada irisan 3 kategori pada data aktif.'}
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg border border-rose-400/25 bg-rose-500/[0.08] p-2.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-rose-200">
+                                Irisan Paling Banyak & Belum
+                              </span>
+                              <span className="font-semibold text-rose-200 tabular-nums">
+                                {stage.intersectionHotAndCold.length} angka
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-rose-100/90 tabular-nums leading-relaxed">
+                              {stage.intersectionHotAndCold.length > 0
+                                ? `${stage.intersectionHotAndCold.slice(0, 18).join(', ')}${
+                                    stage.intersectionHotAndCold.length > 18 ? '…' : ''
+                                  }`
+                                : 'Tidak ada bentrok Paling Banyak vs Belum lintas bos.'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
 
         {/* 3 Pasangan HEDGE & 3 Pasangan SPLIT */}
@@ -1410,9 +1666,11 @@ export function PredixView({
             <span className="font-semibold text-slate-100">Catatan:</span>{' '}
             {isLowestPayoutEngine
               ? 'Ini simulasi liabilitas/risiko deterministik (H, P(s), Pi(s), M(s)), bukan prediksi RNG untuk pasaran resmi.'
-              : isCrowdEngine
-                ? 'logika crowd menghitung CrowdScore(x) secara deterministik untuk analisis eksposur/split/cap bandar dan perbandingan blokir terhadap logika hedge—bukan rekomendasi acak.'
-                : `${activeEngine.name} hanya menghitung ulang irisan dan urutan prioritas data aktif secara deterministik untuk mengelola eksposur/keramaian—bukan untuk menaikkan peluang undian acak.`}
+              : isCrowd100Engine
+                ? 'crowd100% menghitung CrowdScore(x) secara langsung tanpa alur 2 tahap dibalik (bobot setara 1:1:1) dengan perbandingan blokir terhadap HEDGE 100%—bukan rekomendasi acak.'
+                : isCrowdEngine
+                  ? 'logika crowd menghitung CrowdScore(x) secara deterministik untuk analisis eksposur/split/cap bandar dan perbandingan blokir terhadap logika hedge—bukan rekomendasi acak.'
+                  : `${activeEngine.name} hanya menghitung ulang urutan prioritas data aktif secara deterministik untuk mengelola eksposur/keramaian—bukan untuk menaikkan peluang undian acak.`}
           </p>
         </footer>
       </div>
@@ -1516,7 +1774,8 @@ export function PredixView({
                 </div>
               ) : (
                 snapshots.map((snap) => {
-                  const isCrowdSnap = snap.logicId === 'logika_crowd';
+                  const isCrowdSnap =
+                    snap.logicId === 'logika_crowd' || snap.logicId === 'logika_crowd_100';
                   const isLpSnap = snap.logicId === 'logika_lowest_payout';
                   const hedgeSnapRes =
                     !isCrowdSnap && !isLpSnap

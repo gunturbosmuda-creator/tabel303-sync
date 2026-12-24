@@ -17,6 +17,8 @@ interface CrowdPanelProps {
   result: CrowdResult;
   selectedNumber: string;
   onSelectNumber: (num: string) => void;
+  noTwoStage?: boolean;
+  hedgeLabel?: string;
 }
 
 type CrowdHeatmapFilter = 'all' | 'super_crowd' | 'mid_crowd' | 'blocked_hedge';
@@ -63,28 +65,31 @@ function zoneBadge(zone: CrowdZoneStatus): { label: string; className: string } 
   };
 }
 
-function hedgeComparisonBadge(entry: {
-  blockedInHedge: boolean;
-  hedgeStatus: string;
-  hedgePair: 'HEDGE' | 'SPLIT' | null;
-}): { label: string; className: string } {
+function hedgeComparisonBadge(
+  entry: {
+    blockedInHedge: boolean;
+    hedgeStatus: string;
+    hedgePair: 'HEDGE' | 'SPLIT' | null;
+  },
+  hedgeLabel = 'logika hedge'
+): { label: string; className: string } {
   if (entry.blockedInHedge) {
     return {
       label:
         entry.hedgePair === 'SPLIT'
-          ? 'Terblokir di Hedge (masuk SPLIT)'
-          : 'Terblokir di logika hedge',
+          ? `Terblokir di ${hedgeLabel} (masuk SPLIT)`
+          : `Terblokir di ${hedgeLabel}`,
       className: 'border-red-400/50 bg-red-500/20 text-red-100',
     };
   }
   if (entry.hedgePair === 'HEDGE') {
     return {
-      label: 'Lolos Hedge (Pasangan HEDGE)',
+      label: `Lolos ${hedgeLabel} (Pasangan HEDGE)`,
       className: 'border-emerald-400/45 bg-emerald-500/20 text-emerald-100',
     };
   }
   return {
-    label: 'Tidak terblokir di Hedge',
+    label: `Tidak terblokir di ${hedgeLabel}`,
     className: 'border-cyan-400/35 bg-cyan-500/15 text-cyan-100',
   };
 }
@@ -158,8 +163,23 @@ export function CrowdPanel({
   result,
   selectedNumber,
   onSelectNumber,
+  noTwoStage = false,
+  hedgeLabel = 'logika hedge',
 }: CrowdPanelProps) {
   const [heatmapFilter, setHeatmapFilter] = useState<CrowdHeatmapFilter>('all');
+
+  const hot3Bos = useMemo(
+    () => result.entries.filter((e) => e.hotBosList.length >= 3),
+    [result.entries]
+  );
+  const hot2Bos = useMemo(
+    () => result.entries.filter((e) => e.hotBosList.length === 2),
+    [result.entries]
+  );
+  const hot1Bos = useMemo(
+    () => result.entries.filter((e) => e.hotBosList.length === 1),
+    [result.entries]
+  );
 
   const selectedEntry: CrowdAuditEntry | undefined = useMemo(
     () => result.entries.find((e) => e.number === selectedNumber),
@@ -246,61 +266,117 @@ export function CrowdPanel({
           </div>
         </div>
 
-        {/* Alur 2 Tahap Dibalik */}
-        <div className="lg:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {result.stages.map((stage) => (
-            <div
-              key={stage.stageNumber}
-              className="rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md space-y-2.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-                  <ArrowRightLeft className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
-                  {stage.label}
-                </h3>
-                <span className="text-[11px] font-medium text-orange-200">
-                  {stage.orderLabel}
-                </span>
+        {/* Alur 2 Tahap Dibalik atau Ringkasan Mode Langsung 100% */}
+        {noTwoStage ? (
+          <div className="lg:col-span-2 rounded-xl border border-orange-400/25 bg-white/[0.05] p-4 backdrop-blur-md space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                <Flame className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
+                Mode Langsung (Tanpa Alur 2 Tahap)
+              </h3>
+              <span className="text-[11px] font-medium text-orange-200">
+                SDY Pools = HK Lotto = HK Pools (1:1:1)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-xs">
+              <div className="rounded-lg border border-red-400/35 bg-red-500/[0.1] p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-red-200">Panas 3 Bos (+26)</span>
+                  <span className="font-bold text-red-100 tabular-nums">{hot3Bos.length}</span>
+                </div>
+                <p className="mt-1 text-[11px] text-red-100/90 tabular-nums leading-relaxed">
+                  {hot3Bos.length > 0
+                    ? hot3Bos.map((x) => x.number).join(', ')
+                    : 'Belum ada angka panas di 3 bos.'}
+                </p>
               </div>
 
-              <div className="space-y-2 text-xs">
-                <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-300">Irisan 3 Bos (+10 bonus)</span>
-                    <span className="font-semibold text-orange-200 tabular-nums">
-                      {stage.intersectionAllThree.length} angka
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-slate-200 tabular-nums leading-relaxed">
-                    {stage.intersectionAllThree.length > 0
-                      ? `${stage.intersectionAllThree.slice(0, 18).join(', ')}${
-                          stage.intersectionAllThree.length > 18 ? '…' : ''
-                        }`
-                      : 'Tidak ada irisan 3 kategori pada periode ini.'}
-                  </p>
+              <div className="rounded-lg border border-orange-400/35 bg-orange-500/[0.1] p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-orange-200">Panas 2 Bos (+14)</span>
+                  <span className="font-bold text-orange-100 tabular-nums">{hot2Bos.length}</span>
                 </div>
+                <p className="mt-1 text-[11px] text-orange-100/90 tabular-nums leading-relaxed">
+                  {hot2Bos.length > 0
+                    ? hot2Bos.map((x) => x.number).join(', ')
+                    : 'Belum ada angka panas di 2 bos.'}
+                </p>
+              </div>
 
-                <div className="rounded-lg border border-red-400/30 bg-red-500/[0.08] p-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-red-200">
-                      Paling Banyak & Belum (+12 bonus)
-                    </span>
-                    <span className="font-semibold text-red-200 tabular-nums">
-                      {stage.intersectionHotAndCold.length} angka
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-red-100/90 tabular-nums leading-relaxed">
-                    {stage.intersectionHotAndCold.length > 0
-                      ? `${stage.intersectionHotAndCold.slice(0, 18).join(', ')}${
-                          stage.intersectionHotAndCold.length > 18 ? '…' : ''
-                        }`
-                      : 'Tidak ada irisan lintas tahap Paling Banyak vs Belum.'}
-                  </p>
+              <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-300">Panas 1 Bos (+10)</span>
+                  <span className="font-bold text-slate-100 tabular-nums">{hot1Bos.length}</span>
                 </div>
+                <p className="mt-1 text-[11px] text-slate-300 tabular-nums leading-relaxed">
+                  {hot1Bos.length > 0
+                    ? `${hot1Bos.slice(0, 12).map((x) => x.number).join(', ')}${hot1Bos.length > 12 ? '…' : ''}`
+                    : 'Tidak ada.'}
+                </p>
               </div>
             </div>
-          ))}
-        </div>
+
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              Tanpa bobot maju/balik dan tanpa bonus irisan lintas tahap. Badge blokir dibandingkan langsung dengan <span className="text-slate-200 font-medium">{hedgeLabel}</span>.
+            </p>
+          </div>
+        ) : (
+          <div className="lg:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {result.stages.map((stage) => (
+              <div
+                key={stage.stageNumber}
+                className="rounded-xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                    <ArrowRightLeft className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
+                    {stage.label}
+                  </h3>
+                  <span className="text-[11px] font-medium text-orange-200">
+                    {stage.orderLabel}
+                  </span>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-300">Irisan 3 Bos (+10 bonus)</span>
+                      <span className="font-semibold text-orange-200 tabular-nums">
+                        {stage.intersectionAllThree.length} angka
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-200 tabular-nums leading-relaxed">
+                      {stage.intersectionAllThree.length > 0
+                        ? `${stage.intersectionAllThree.slice(0, 18).join(', ')}${
+                            stage.intersectionAllThree.length > 18 ? '…' : ''
+                          }`
+                        : 'Tidak ada irisan 3 kategori pada periode ini.'}
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-red-400/30 bg-red-500/[0.08] p-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-red-200">
+                        Paling Banyak & Belum (+12 bonus)
+                      </span>
+                      <span className="font-semibold text-red-200 tabular-nums">
+                        {stage.intersectionHotAndCold.length} angka
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-red-100/90 tabular-nums leading-relaxed">
+                      {stage.intersectionHotAndCold.length > 0
+                        ? `${stage.intersectionHotAndCold.slice(0, 18).join(', ')}${
+                            stage.intersectionHotAndCold.length > 18 ? '…' : ''
+                          }`
+                        : 'Tidak ada irisan lintas tahap Paling Banyak vs Belum.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Daftar Super Crowd (Merah) & Crowd Menengah (Oranye) dengan Badge Perbandingan Hedge */}
@@ -329,7 +405,7 @@ export function CrowdPanel({
                   </span>
                   {item.blockedInHedge && (
                     <span
-                      title="Terblokir di logika hedge"
+                      title={`Terblokir di ${hedgeLabel}`}
                       className="rounded bg-red-950/80 border border-red-300/40 px-1 py-0.5 text-[9px] text-red-100"
                     >
                       Blokir Hedge
@@ -369,7 +445,7 @@ export function CrowdPanel({
                   </span>
                   {item.blockedInHedge && (
                     <span
-                      title="Terblokir di logika hedge"
+                      title={`Terblokir di ${hedgeLabel}`}
                       className="rounded bg-red-950/75 border border-red-300/35 px-1 py-0.5 text-[9px] text-red-100"
                     >
                       Blokir Hedge
@@ -639,11 +715,11 @@ export function CrowdPanel({
 
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-semibold ${
-                    hedgeComparisonBadge(selectedEntry).className
+                    hedgeComparisonBadge(selectedEntry, hedgeLabel).className
                   }`}
                 >
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {hedgeComparisonBadge(selectedEntry).label}
+                  {hedgeComparisonBadge(selectedEntry, hedgeLabel).label}
                 </span>
               </div>
 
@@ -654,18 +730,37 @@ export function CrowdPanel({
                     {selectedEntry.crowdScore}
                   </div>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
-                  <div className="text-[10px] text-slate-400">Tahap 1</div>
-                  <div className="text-base font-bold text-orange-200 tabular-nums">
-                    {selectedEntry.stage1Score}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
-                  <div className="text-[10px] text-slate-400">Tahap 2</div>
-                  <div className="text-base font-bold text-amber-200 tabular-nums">
-                    {selectedEntry.stage2Score}
-                  </div>
-                </div>
+                {noTwoStage ? (
+                  <>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
+                      <div className="text-[10px] text-slate-400">Frekuensi</div>
+                      <div className="text-base font-bold text-orange-200 tabular-nums">
+                        {selectedEntry.totalHotFreq}×
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
+                      <div className="text-[10px] text-slate-400">Bos Panas</div>
+                      <div className="text-base font-bold text-amber-200 tabular-nums">
+                        {selectedEntry.hotBosList.length}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
+                      <div className="text-[10px] text-slate-400">Tahap 1</div>
+                      <div className="text-base font-bold text-orange-200 tabular-nums">
+                        {selectedEntry.stage1Score}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.04] p-2">
+                      <div className="text-[10px] text-slate-400">Tahap 2</div>
+                      <div className="text-base font-bold text-amber-200 tabular-nums">
+                        {selectedEntry.stage2Score}
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className="rounded-lg border border-white/10 bg-[#080F1E] p-2.5 text-[11px] font-mono leading-relaxed text-slate-200">
