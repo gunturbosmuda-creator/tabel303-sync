@@ -1,10 +1,10 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2026-12-23 23:37:28 WIB",
-  "last_updated_iso": "2026-12-23T23:37:28.550984+07:00",
-  "total_categories": 5,
-  "total_rows": 161,
+  "last_updated": "2026-12-24 15:27:13 WIB",
+  "last_updated_iso": "2026-12-24T15:27:13.411967+07:00",
+  "total_categories": 6,
+  "total_rows": 190,
   "categories": {
     "hk-sgp-sdy": {
       "label": "HK / SGP / SDY",
@@ -15,6 +15,12 @@
         "SDY"
       ],
       "rows": [
+        {
+          "Tanggal": "24-12-2026",
+          "HK": "-",
+          "SGP": "-",
+          "SDY": "7871"
+        },
         {
           "Tanggal": "23-12-2026",
           "HK": "8510",
@@ -224,6 +230,11 @@
       ],
       "rows": [
         {
+          "Tanggal": "24-12-2026",
+          "HK LOTTO 4D": "-",
+          "HK LOTTO": "-"
+        },
+        {
           "Tanggal": "23-12-2026",
           "HK LOTTO 4D": "3249",
           "HK LOTTO": "1930"
@@ -394,6 +405,11 @@
       ],
       "rows": [
         {
+          "Tanggal": "24-12-2026",
+          "SGP": "-",
+          "SGP 4D": "-"
+        },
+        {
           "Tanggal": "23-12-2026",
           "SGP": "3385",
           "SGP 4D": "6238"
@@ -563,6 +579,10 @@
       ],
       "rows": [
         {
+          "Tanggal": "24-12-2026",
+          "SDY 6D": "6883"
+        },
+        {
           "Tanggal": "23-12-2026",
           "SDY 6D": "6595"
         },
@@ -700,6 +720,10 @@
       ],
       "rows": [
         {
+          "Tanggal": "24-12-2026",
+          "HK 6D": "-"
+        },
+        {
           "Tanggal": "23-12-2026",
           "HK 6D": "3223"
         },
@@ -826,6 +850,111 @@
         {
           "Tanggal": "22-11-2026",
           "HK 6D": "6483"
+        }
+      ]
+    },
+    "sdy-lotto": {
+      "label": "SDY LOTTO",
+      "columns": [
+        "Tanggal",
+        "SDY LOTTO"
+      ],
+      "rows": [
+        {
+          "Tanggal": "24-12-2026",
+          "SDY LOTTO": "9709"
+        },
+        {
+          "Tanggal": "23-12-2026",
+          "SDY LOTTO": "6862"
+        },
+        {
+          "Tanggal": "22-12-2026",
+          "SDY LOTTO": "1088"
+        },
+        {
+          "Tanggal": "21-12-2026",
+          "SDY LOTTO": "9878"
+        },
+        {
+          "Tanggal": "20-12-2026",
+          "SDY LOTTO": "5526"
+        },
+        {
+          "Tanggal": "19-12-2026",
+          "SDY LOTTO": "1176"
+        },
+        {
+          "Tanggal": "18-12-2026",
+          "SDY LOTTO": "8738"
+        },
+        {
+          "Tanggal": "17-12-2026",
+          "SDY LOTTO": "7296"
+        },
+        {
+          "Tanggal": "16-12-2026",
+          "SDY LOTTO": "9760"
+        },
+        {
+          "Tanggal": "15-12-2026",
+          "SDY LOTTO": "3815"
+        },
+        {
+          "Tanggal": "14-12-2026",
+          "SDY LOTTO": "8164"
+        },
+        {
+          "Tanggal": "13-12-2026",
+          "SDY LOTTO": "8380"
+        },
+        {
+          "Tanggal": "12-12-2026",
+          "SDY LOTTO": "2454"
+        },
+        {
+          "Tanggal": "11-12-2026",
+          "SDY LOTTO": "4316"
+        },
+        {
+          "Tanggal": "10-12-2026",
+          "SDY LOTTO": "1991"
+        },
+        {
+          "Tanggal": "09-12-2026",
+          "SDY LOTTO": "8756"
+        },
+        {
+          "Tanggal": "08-12-2026",
+          "SDY LOTTO": "1339"
+        },
+        {
+          "Tanggal": "07-12-2026",
+          "SDY LOTTO": "3779"
+        },
+        {
+          "Tanggal": "06-12-2026",
+          "SDY LOTTO": "2273"
+        },
+        {
+          "Tanggal": "05-12-2026",
+          "SDY LOTTO": "9727"
+        },
+        {
+          "Tanggal": "04-12-2026",
+          "SDY LOTTO": "0172"
+        },
+        {
+          "Tanggal": "03-12-2026",
+          "SDY LOTTO": "6689"
+        },
+        {
+          "Tanggal": "02-12-2026",
+          "SDY LOTTO": "5205"
+        },
+        {
+          "Tanggal": "01-12-2026",
+          "SDY LOTTO": "7485"
         }
       ]
     }
