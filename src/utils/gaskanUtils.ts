@@ -27,7 +27,7 @@ export const BOS_LIST: BosConfig[] = [
   },
   {
     id: 'sdy',
-    name: 'SDY Pools',
+    name: 'SDY Lotto',
     categoryKey: 'hk-sgp-sdy',
     columnName: 'SDY',
     sourceNote: 'Tabel HK / SGP / SDY · kolom SDY',

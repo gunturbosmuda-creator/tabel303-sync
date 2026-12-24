@@ -89,6 +89,7 @@ export function BosPredictionPanel({
 }: BosPredictionPanelProps) {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [digitFilter, setDigitFilter] = useState<'all' | '2D' | '3D' | '4D'>('all');
 
   // Perbarui jam WIB & hitung mundur setiap 30 detik
   useEffect(() => {
@@ -155,18 +156,44 @@ export function BosPredictionPanel({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void handleCopyAll()}
-          className="inline-flex items-center justify-center gap-1.5 self-start rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition-colors hover:bg-cyan-500/25 cursor-pointer"
-        >
-          {copiedKey === 'all' ? (
-            <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-          ) : (
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          {copiedKey === 'all' ? 'Tersalin' : 'Salin Semua (3 Bos)'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <div
+            role="group"
+            aria-label="Filter tampilan digit"
+            className="inline-flex items-center rounded-lg border border-white/15 bg-[#070D16]/80 p-0.5 text-[11px] font-semibold"
+          >
+            {(['all', '2D', '3D', '4D'] as const).map((mode) => {
+              const active = digitFilter === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setDigitFilter(mode)}
+                  className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-gradient-to-r from-cyan-500/30 to-amber-500/20 text-white border border-cyan-400/45'
+                      : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  }`}
+                >
+                  {mode === 'all' ? 'Semua' : mode}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleCopyAll()}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition-colors hover:bg-cyan-500/25 cursor-pointer"
+          >
+            {copiedKey === 'all' ? (
+              <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {copiedKey === 'all' ? 'Tersalin' : 'Salin Semua (3 Bos)'}
+          </button>
+        </div>
       </div>
 
       {/* 3 Bos Sections */}
@@ -219,18 +246,65 @@ export function BosPredictionPanel({
                   </span>
                 </div>
 
-                {/* Headline Output */}
-                <div className="rounded-lg border border-white/10 bg-[#080F1E]/80 px-3 py-2.5">
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                    {card.headlineLabel}
+                {/* Headline Output (2D) */}
+                {(digitFilter === 'all' || digitFilter === '2D') && (
+                  <div className="rounded-lg border border-white/10 bg-[#080F1E]/80 px-3 py-2.5">
+                    <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                      {card.headlineLabel} (2D)
+                    </div>
+                    <div className={`mt-1 font-mono font-bold tabular-nums text-sm sm:text-base ${theme.headline}`}>
+                      {card.headlineValue}
+                    </div>
                   </div>
-                  <div className={`mt-1 font-mono font-bold tabular-nums text-sm sm:text-base ${theme.headline}`}>
-                    {card.headlineValue}
+                )}
+
+                {/* 3D & 4D Prediction Blocks */}
+                {(digitFilter === 'all' || digitFilter === '3D' || digitFilter === '4D') && (
+                  <div
+                    className={`grid gap-2 ${
+                      digitFilter === 'all' ? 'grid-cols-2' : 'grid-cols-1'
+                    }`}
+                  >
+                    {(digitFilter === 'all' || digitFilter === '3D') && (
+                      <div className="rounded-lg border border-cyan-400/25 bg-[#070D16]/85 px-2.5 py-2">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300/90">
+                          Prediksi 3D
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {card.pred3D.map((num) => (
+                            <span
+                              key={num}
+                              className="rounded border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-cyan-100 tabular-nums"
+                            >
+                              {num}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {(digitFilter === 'all' || digitFilter === '4D') && (
+                      <div className="rounded-lg border border-amber-400/30 bg-[#070D16]/85 px-2.5 py-2">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-300/95">
+                          Prediksi 4D
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {card.pred4D.map((num) => (
+                            <span
+                              key={num}
+                              className="rounded border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-amber-100 tabular-nums"
+                            >
+                              {num}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
 
                 {/* Pair Chips */}
-                {card.pairs.length > 0 && (
+                {(digitFilter === 'all' || digitFilter === '2D') && card.pairs.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {card.pairs.map((p) => (
                       <span
@@ -247,38 +321,40 @@ export function BosPredictionPanel({
                 )}
 
                 {/* Primary & Secondary Numbers */}
-                <div className="space-y-1.5 text-[11px]">
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-slate-400 mr-0.5">Utama:</span>
-                    {card.primaryNumbers.length > 0 ? (
-                      card.primaryNumbers.map((n) => (
-                        <span
-                          key={n}
-                          className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white tabular-nums"
-                        >
-                          {n}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-slate-500">-</span>
-                    )}
+                {(digitFilter === 'all' || digitFilter === '2D') && (
+                  <div className="space-y-1.5 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-slate-400 mr-0.5">Utama 2D:</span>
+                      {card.primaryNumbers.length > 0 ? (
+                        card.primaryNumbers.map((n) => (
+                          <span
+                            key={n}
+                            className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white tabular-nums"
+                          >
+                            {n}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-slate-500">-</span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-slate-400 mr-0.5">{card.secondaryLabel}:</span>
+                      {card.secondaryNumbers.length > 0 ? (
+                        card.secondaryNumbers.map((n) => (
+                          <span
+                            key={n}
+                            className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-slate-300 tabular-nums"
+                          >
+                            {n}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-slate-500">-</span>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-slate-400 mr-0.5">{card.secondaryLabel}:</span>
-                    {card.secondaryNumbers.length > 0 ? (
-                      card.secondaryNumbers.map((n) => (
-                        <span
-                          key={n}
-                          className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-slate-300 tabular-nums"
-                        >
-                          {n}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-slate-500">-</span>
-                    )}
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* Footer */}

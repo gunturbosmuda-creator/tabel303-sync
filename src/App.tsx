@@ -358,7 +358,7 @@ export default function App() {
               <strong className="font-semibold text-slate-200">
                 PANEL<span className="text-amber-400">1302</span>
               </strong>{' '}
-              · Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY 13.50 · SGP 17.05 · HK 23.00 WIB
+              · Tabel303 Sync · Waktu Asia/Jakarta (WIB) · SDY Lotto 13.50 · SGP 17.05 · HK 23.00 WIB
             </span>
           </div>
           <div className="flex items-center gap-5">

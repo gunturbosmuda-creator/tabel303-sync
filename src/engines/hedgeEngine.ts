@@ -104,7 +104,7 @@ const STAGE_1_WEIGHTS: Record<PredixBosKey, number> = { sdy: 3, lotto: 2, pools:
 const STAGE_2_WEIGHTS: Record<PredixBosKey, number> = { pools: 3, lotto: 2, sdy: 1 };
 
 const BOS_SHORT_NAME: Record<PredixBosKey, string> = {
-  sdy: 'SDY Pools',
+  sdy: 'SDY Lotto',
   lotto: 'HK Lotto',
   pools: 'HK Pools',
 };

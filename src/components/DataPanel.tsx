@@ -275,7 +275,7 @@ export function DataPanel({
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
                 <span aria-hidden="true">·</span>
-                <span>SDY 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
+                <span>SDY Lotto 13.50 · SGP 17.05–17.45 · HK 23.00 WIB</span>
               </div>
             </div>
           </div>
@@ -617,7 +617,7 @@ export function DataPanel({
                         idx === 0 ? 'text-left' : 'text-right'
                       }`}
                     >
-                      {col === 'SDY' ? 'SDY Pools' : col}
+                      {col === 'SDY' ? 'SDY Lotto' : col}
                     </th>
                   ))}
                 </tr>

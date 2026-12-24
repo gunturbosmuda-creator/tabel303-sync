@@ -39,7 +39,7 @@ export interface RacikMarketMeta {
 }
 
 export const RACIK_MARKETS: RacikMarketMeta[] = [
-  { key: 'sdy', label: 'SDY Pools', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
+  { key: 'sdy', label: 'SDY Lotto', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
   {
     key: 'sgp',
     label: 'SGP',

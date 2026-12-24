@@ -96,7 +96,7 @@ const FUNNY_SOURCE_DEFS: FunnySourceDef[] = [
     fallbackCategoryKey: 'sgp-4d',
     fallbackColumnName: 'SGP 4D',
   },
-  { key: 'sdy', label: 'SDY Pools', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
+  { key: 'sdy', label: 'SDY Lotto', categoryKey: 'hk-sgp-sdy', columnName: 'SDY' },
   { key: 'sdy_6d', label: 'SDY 6D', categoryKey: 'sdy-6d', columnName: 'SDY 6D' },
   { key: 'hk_6d', label: 'HK 6D', categoryKey: 'hk-6d', columnName: 'HK 6D' },
 ];
@@ -203,7 +203,7 @@ const BOS_ID_TO_KEY: Record<BosId, PredixBosKey> = {
 };
 
 const BOS_KEY_LABEL: Record<PredixBosKey, string> = {
-  sdy: 'SDY Pools',
+  sdy: 'SDY Lotto',
   lotto: 'HK Lotto',
   pools: 'HK Pools',
 };

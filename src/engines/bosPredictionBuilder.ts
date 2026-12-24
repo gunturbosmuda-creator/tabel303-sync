@@ -20,7 +20,7 @@ export interface BosScheduleMeta {
 export const BOS_SCHEDULES: BosScheduleMeta[] = [
   {
     key: 'sdy',
-    title: 'Bos SDY Pools',
+    title: 'Bos SDY Lotto',
     drawHour: 13,
     drawMinute: 50,
     drawTimeLabel: '13.50 WIB',
@@ -66,6 +66,8 @@ export interface BosPredictionCardData {
   headlineValue: string; // main display value (e.g. "03-41 · 52-89" or 4D "0931")
   pairs: Array<{ tag: string; value: string; tone: 'emerald' | 'amber' | 'rose' | 'cyan' | 'indigo' }>;
   primaryNumbers: string[];
+  pred3D: string[];
+  pred4D: string[];
   secondaryLabel: string;
   secondaryNumbers: string[];
   note: string;
@@ -267,6 +269,88 @@ function buildDistinctPairs(
   return out;
 }
 
+/**
+ * Menghasilkan kandidat 3D (4 angka, /^\d{3}$/) dan 4D (3 angka, /^\d{4}$/)
+ * secara 100% deterministik dari pool 2D aktif masing-masing Bos + seed harian.
+ * Menghindari pengulangan persis hasil 4D / 3D terakhir.
+ */
+function build3DAnd4D(params: {
+  primaryPool: string[];
+  extraPool: string[];
+  seed: number;
+  latestDrawRaw?: string | null;
+}): { pred3D: string[]; pred4D: string[] } {
+  const { primaryPool, extraPool, seed, latestDrawRaw } = params;
+  const avoid4D = latestDrawRaw ? latestDrawRaw.replace(/\D/g, '').slice(-4) : '';
+  const avoid3D = latestDrawRaw ? latestDrawRaw.replace(/\D/g, '').slice(-3) : '';
+
+  const mergedSet = new Set<string>();
+  const combined: string[] = [];
+  for (const raw of [...primaryPool, ...extraPool]) {
+    const clean = raw.replace(/\D/g, '').padStart(2, '0').slice(-2);
+    if (!mergedSet.has(clean)) {
+      mergedSet.add(clean);
+      combined.push(clean);
+    }
+  }
+  // Jaga agar pool selalu cukup meski data awal bulan masih tipis
+  if (combined.length < 8) {
+    const fallback = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0')).sort(
+      (a, b) => mixRank(seed ^ 0x51a9, a) - mixRank(seed ^ 0x51a9, b)
+    );
+    for (const num of fallback) {
+      if (!mergedSet.has(num)) {
+        mergedSet.add(num);
+        combined.push(num);
+      }
+      if (combined.length >= 16) break;
+    }
+  }
+
+  const backPool = combined.slice(0, Math.min(8, combined.length));
+  const frontPool = combined
+    .slice()
+    .sort((a, b) => mixRank(seed ^ 0x3c6ef372, a) - mixRank(seed ^ 0x3c6ef372, b));
+
+  const pred4D: string[] = [];
+  const used4D = new Set<string>();
+  for (let i = 0; i < backPool.length && pred4D.length < 3; i += 1) {
+    const back = backPool[i];
+    const front =
+      frontPool.find(
+        (f) => f !== back && !used4D.has(`${f}${back}`) && `${f}${back}` !== avoid4D
+      ) ??
+      frontPool.find((f) => !used4D.has(`${f}${back}`) && `${f}${back}` !== avoid4D);
+    if (!front) continue;
+    const code = `${front}${back}`;
+    used4D.add(code);
+    pred4D.push(code);
+  }
+
+  const pred3D: string[] = [];
+  const used3D = new Set<string>();
+  // 3 kandidat utama dari 3 digit belakang (KOP + KEPALA + EKOR) kandidat 4D
+  for (const code4 of pred4D) {
+    const code3 = code4.slice(-3);
+    if (code3 !== avoid3D && !used3D.has(code3)) {
+      used3D.add(code3);
+      pred3D.push(code3);
+    }
+  }
+  // Lengkapi hingga 4 kandidat 3D unik dari kombinasi digit KOP + tail2D utama
+  for (let i = 0; i < combined.length && pred3D.length < 4; i += 1) {
+    const tail = backPool[i % backPool.length];
+    const kop = String((mixRank(seed ^ 0x9e37, `${i}${tail}`) % 10));
+    const code3 = `${kop}${tail}`;
+    if (code3 !== avoid3D && !used3D.has(code3)) {
+      used3D.add(code3);
+      pred3D.push(code3);
+    }
+  }
+
+  return { pred3D, pred4D };
+}
+
 export function buildBosPredictions(params: {
   logicId: string;
   logicName: string;
@@ -309,6 +393,12 @@ export function buildBosPredictions(params: {
       const splitPairs = buildDistinctPairs(hotAnchor, safePool.slice(4), 1, 'S', 'amber');
       const allPairs = [...hedgePairs, ...splitPairs];
       const topCold = safePool.slice(0, 6);
+      const { pred3D, pred4D } = build3DAnd4D({
+        primaryPool: topCold,
+        extraPool: [...safePool.slice(6), ...bosSedikitPool],
+        seed,
+        latestDrawRaw: bos.latestDrawRaw,
+      });
 
       return {
         key: meta.key,
@@ -329,10 +419,12 @@ export function buildBosPredictions(params: {
         headlineValue: allPairs.map((p) => p.value).join(' · ') || '-',
         pairs: allPairs,
         primaryNumbers: topCold,
+        pred3D,
+        pred4D,
         secondaryLabel: 'Hindari Panas',
         secondaryNumbers: hotAnchor.slice(0, 4),
         note: `Prioritas angka belum keluar di ${meta.title} + sepi lintas bos.`,
-        copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nPasangan: ${allPairs.map((p) => `${p.tag} ${p.value}`).join(', ')}\nKandidat Sepi: ${topCold.join(', ')}\nHindari Panas: ${hotAnchor.slice(0, 4).join(', ')}`,
+        copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nPasangan: ${allPairs.map((p) => `${p.tag} ${p.value}`).join(', ')}\n2D Utama: ${topCold.join(', ')}\n3D: ${pred3D.join(', ')}\n4D: ${pred4D.join(', ')}\nHindari Panas: ${hotAnchor.slice(0, 4).join(', ')}`,
       };
     }
 
@@ -353,6 +445,12 @@ export function buildBosPredictions(params: {
       const refPairs = buildDistinctPairs(crowdPool, crowdPool.slice(1), 2, 'C', 'rose');
       const hotTop = crowdPool.slice(0, 6);
       const calmCounter = (bosBelumPool.length >= 4 ? bosBelumPool : bosSedikitPool).slice(0, 4);
+      const { pred3D, pred4D } = build3DAnd4D({
+        primaryPool: hotTop,
+        extraPool: [...crowdPool.slice(6), ...calmCounter],
+        seed,
+        latestDrawRaw: bos.latestDrawRaw,
+      });
 
       return {
         key: meta.key,
@@ -373,10 +471,12 @@ export function buildBosPredictions(params: {
         headlineValue: refPairs.map((p) => p.value).join(' · ') || '-',
         pairs: refPairs,
         primaryNumbers: hotTop,
+        pred3D,
+        pred4D,
         secondaryLabel: 'Penyeimbang Sepi',
         secondaryNumbers: calmCounter,
         note: `Fokus pantau eksposur ramai pada ${meta.title} (${bos.palingBanyak.length} hot spot).`,
-        copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nRef Crowd: ${refPairs.map((p) => `${p.tag} ${p.value}`).join(', ')}\nHot Spot: ${hotTop.join(', ')}\nPenyeimbang Sepi: ${calmCounter.join(', ')}`,
+        copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nRef Crowd: ${refPairs.map((p) => `${p.tag} ${p.value}`).join(', ')}\n2D Hot Spot: ${hotTop.join(', ')}\n3D: ${pred3D.join(', ')}\n4D: ${pred4D.join(', ')}\nPenyeimbang Sepi: ${calmCounter.join(', ')}`,
       };
     }
 
@@ -400,6 +500,12 @@ export function buildBosPredictions(params: {
     const topSafe = rankedSafe.slice(0, 5).map((x) => x.tail2D);
     const avoidHigh = lpRes.highestRiskTop5.slice(0, 4).map((x) => x.outcome.slice(-2));
     const pairs = buildDistinctPairs(topSafe, topSafe.slice(1), 2, 'L', 'indigo');
+    const { pred3D, pred4D } = build3DAnd4D({
+      primaryPool: topSafe,
+      extraPool: rankedSafe.slice(5, 16).map((x) => x.tail2D),
+      seed,
+      latestDrawRaw: bos.latestDrawRaw,
+    });
 
     return {
       key: meta.key,
@@ -420,10 +526,12 @@ export function buildBosPredictions(params: {
       headlineValue: topSafe.join(' · ') || '-',
       pairs,
       primaryNumbers: topSafe,
+      pred3D,
+      pred4D,
       secondaryLabel: 'Beban Tinggi (Hindari)',
       secondaryNumbers: avoidHigh,
       note: `Mode ${lpRes.mode === 'handle' ? 'Handle Nyata' : 'Proxy Crowd'} disesuaikan kuota ${meta.title}.`,
-      copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\nAman (Beban Terendah): ${topSafe.join(', ')}\nHindari (Beban Tinggi): ${avoidHigh.join(', ')}`,
+      copyText: `${meta.title} (${sched.targetDate} · ${meta.drawTimeLabel}) — ${logicName}\n2D Aman (Beban Terendah): ${topSafe.join(', ')}\n3D: ${pred3D.join(', ')}\n4D: ${pred4D.join(', ')}\nHindari (Beban Tinggi): ${avoidHigh.join(', ')}`,
     };
   });
 }
