@@ -1,8 +1,8 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2026-12-25 14:50:56 WIB",
-  "last_updated_iso": "2026-12-25T14:50:56.892347+07:00",
+  "last_updated": "2026-12-25 23:32:14 WIB",
+  "last_updated_iso": "2026-12-25T23:32:14.639867+07:00",
   "total_categories": 6,
   "total_rows": 196,
   "categories": {
@@ -17,7 +17,7 @@
       "rows": [
         {
           "Tanggal": "25-12-2026",
-          "HK": "-",
+          "HK": "8136",
           "SGP": "-",
           "SDY": "7445"
         },
@@ -237,8 +237,8 @@
       "rows": [
         {
           "Tanggal": "25-12-2026",
-          "HK LOTTO 4D": "-",
-          "HK LOTTO": "-"
+          "HK LOTTO 4D": "3839",
+          "HK LOTTO": "9439"
         },
         {
           "Tanggal": "24-12-2026",
@@ -741,7 +741,7 @@
       "rows": [
         {
           "Tanggal": "25-12-2026",
-          "HK 6D": "-"
+          "HK 6D": "1368"
         },
         {
           "Tanggal": "24-12-2026",
