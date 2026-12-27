@@ -1,8 +1,8 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2026-12-27 23:25:09 WIB",
-  "last_updated_iso": "2026-12-27T23:25:09.344531+07:00",
+  "last_updated": "2026-12-28 00:11:23 WIB",
+  "last_updated_iso": "2026-12-28T00:11:23.790715+07:00",
   "total_categories": 6,
   "total_rows": 208,
   "categories": {
@@ -249,7 +249,7 @@
       "rows": [
         {
           "Tanggal": "27-12-2026",
-          "HK LOTTO 4D": "-",
+          "HK LOTTO 4D": "5174",
           "HK LOTTO": "2845"
         },
         {
@@ -781,7 +781,7 @@
       "rows": [
         {
           "Tanggal": "27-12-2026",
-          "HK 6D": "-"
+          "HK 6D": "2584"
         },
         {
           "Tanggal": "26-12-2026",
