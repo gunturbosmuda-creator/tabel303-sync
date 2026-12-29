@@ -7,6 +7,7 @@ import {
   type BosPredictionCardData,
   type PredixMarketKey,
 } from '../engines/bosPredictionBuilder';
+import type { RecapDrawEntry, RecapLogicKey } from '../engines/recapEngine';
 import type { PredixDataset } from '../engines/types';
 
 interface BosPredictionPanelProps {
@@ -14,6 +15,8 @@ interface BosPredictionPanelProps {
   logicName: string;
   dataset: PredixDataset;
   result: unknown;
+  latestRecapByMarket?: Partial<Record<PredixMarketKey, RecapDrawEntry>>;
+  onOpenRecap?: () => void;
   onNotify: (message: string, tone?: 'info' | 'error') => void;
 }
 
@@ -102,6 +105,8 @@ export function BosPredictionPanel({
   logicName,
   dataset,
   result,
+  latestRecapByMarket,
+  onOpenRecap,
   onNotify,
 }: BosPredictionPanelProps) {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -319,6 +324,59 @@ export function BosPredictionPanel({
                     {card.latestDrawDate ? `(${card.latestDrawDate.slice(0, 5)})` : ''}
                   </span>
                 </div>
+
+                {/* Status Recap Keluaran Terakhir (Kena / Lewat) */}
+                {(() => {
+                  const recapEntry = latestRecapByMarket?.[card.key];
+                  const rKey: RecapLogicKey | null =
+                    logicId === 'logika_hedge_100'
+                      ? 'hedge100'
+                      : logicId === 'logika_crowd_100'
+                        ? 'crowd100'
+                        : null;
+                  if (!recapEntry || !rKey) return null;
+                  const ev = recapEntry.evaluations[rKey];
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => onOpenRecap?.()}
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] transition-colors cursor-pointer ${
+                        ev.isHit
+                          ? 'border-emerald-400/40 bg-emerald-500/12 text-emerald-100 hover:bg-emerald-500/20'
+                          : 'border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.07]'
+                      }`}
+                    >
+                      <span className="truncate">
+                        Recap <strong>{recapEntry.relativeLabel}</strong>{' '}
+                        <span className="font-mono text-slate-200">
+                          ({recapEntry.actualRaw})
+                        </span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1.5">
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${
+                            ev.tier === '4D'
+                              ? 'bg-amber-400/25 text-amber-100'
+                              : ev.tier === '3D'
+                                ? 'bg-cyan-500/25 text-cyan-100'
+                                : ev.tier === '2D'
+                                  ? 'bg-emerald-500/25 text-emerald-100'
+                                  : ev.tier === '2D_BB'
+                                    ? 'bg-teal-500/25 text-teal-100'
+                                    : 'bg-white/10 text-slate-400'
+                          }`}
+                        >
+                          {ev.hitLabel}
+                        </span>
+                        {onOpenRecap && (
+                          <span className="text-[10px] font-medium text-cyan-300">
+                            Lihat →
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })()}
 
                 {/* Headline Output (2D) */}
                 {(digitFilter === 'all' || digitFilter === '2D') && (

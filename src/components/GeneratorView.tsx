@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   Calendar,
   Check,
+  ClipboardCheck,
   Copy,
   Eraser,
   Eye,
@@ -27,6 +28,7 @@ import {
   type BbfsSeparator,
 } from '../utils/bbfsUtils';
 import { copyToClipboard } from '../utils/dataUtils';
+import { RecapPanel } from './RecapPanel';
 
 interface GeneratorViewProps {
   payload: ResultsPayload;
@@ -369,20 +371,22 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
   // State BBFS Generator (Angka tarung dalam)
   const [bbfsInput, setBbfsInput] = useState('');
   const [bbfsAllowTwin, setBbfsAllowTwin] = useState(false);
+  const [bbfsAllowBB, setBbfsAllowBB] = useState(true);
   const [bbfsSeparator, setBbfsSeparator] = useState<BbfsSeparator>('*');
   const [bbfsShowResult, setBbfsShowResult] = useState(true);
   const [bbfsCompactSpaces, setBbfsCompactSpaces] = useState(true);
-  const [bbfsResult, setBbfsResult] = useState(() => generateBbfsSplit('', false));
+  const [bbfsResult, setBbfsResult] = useState(() => generateBbfsSplit('', false, true));
 
   // State Pola AS · KOP · KEPALA · EKOR
   const [polaAs, setPolaAs] = useState('');
   const [polaKop, setPolaKop] = useState('');
   const [polaKepala, setPolaKepala] = useState('');
   const [polaEkor, setPolaEkor] = useState('');
+  const [polaAllowBB, setPolaAllowBB] = useState(false);
   const [polaSeparator, setPolaSeparator] = useState<BbfsSeparator>('*');
   const [polaCompactSpaces, setPolaCompactSpaces] = useState(true);
   const [polaResult, setPolaResult] = useState(() =>
-    generatePolaAsKopKepalaEkor('', '', '', '')
+    generatePolaAsKopKepalaEkor('', '', '', '', false)
   );
 
   const output = useMemo(() => buildGeneratorFromPayload(payload), [payload]);
@@ -411,10 +415,15 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
     }
   }
 
-  function handleGenerateBbfs(overrideInput?: string, overrideTwin?: boolean) {
+  function handleGenerateBbfs(
+    overrideInput?: string,
+    overrideTwin?: boolean,
+    overrideBB?: boolean
+  ) {
     const raw = overrideInput ?? bbfsInput;
     const twin = overrideTwin ?? bbfsAllowTwin;
-    const res = generateBbfsSplit(raw, twin);
+    const bb = overrideBB ?? bbfsAllowBB;
+    const res = generateBbfsSplit(raw, twin, bb);
     setBbfsResult(res);
     setBbfsShowResult(true);
     if (!res.inputDigits) {
@@ -422,13 +431,13 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
       return;
     }
     onNotify(
-      `Generate BBFS "${res.inputDigits}": ${res.list2D.length} (2D) · ${res.list3D.length} (3D) · ${res.list4D.length} (4D).`
+      `Generate BBFS "${res.inputDigits}"${bb ? ' (BB)' : ''}: ${res.list2D.length} (2D) · ${res.list3D.length} (3D) · ${res.list4D.length} (4D).`
     );
   }
 
   function handleUseMarketInBbfs(digits: string, label: string) {
     setBbfsInput(digits);
-    handleGenerateBbfs(digits, bbfsAllowTwin);
+    handleGenerateBbfs(digits, bbfsAllowTwin, bbfsAllowBB);
     onNotify(`5 Angka Main ${label} (${digits}) dimuat ke BBFS Generator.`);
     const el = document.getElementById('bbfs-generator-panel');
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -436,11 +445,12 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
 
   function handleClearBbfs() {
     setBbfsInput('');
-    setBbfsResult(generateBbfsSplit('', bbfsAllowTwin));
+    setBbfsResult(generateBbfsSplit('', bbfsAllowTwin, bbfsAllowBB));
   }
 
-  function handleGeneratePola() {
-    const res = generatePolaAsKopKepalaEkor(polaAs, polaKop, polaKepala, polaEkor);
+  function handleGeneratePola(overrideBB?: boolean) {
+    const bb = overrideBB ?? polaAllowBB;
+    const res = generatePolaAsKopKepalaEkor(polaAs, polaKop, polaKepala, polaEkor, bb);
     setPolaResult(res);
     const total = res.list2D.length + res.list3D.length + res.list4D.length;
     if (total === 0) {
@@ -448,7 +458,7 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
       return;
     }
     onNotify(
-      `Pola dihasilkan: ${res.list2D.length} (2D) · ${res.list3D.length} (3D) · ${res.list4D.length} (4D).`
+      `Pola${bb ? ' (BB)' : ''} dihasilkan: ${res.list2D.length} (2D) · ${res.list3D.length} (3D) · ${res.list4D.length} (4D).`
     );
   }
 
@@ -457,7 +467,7 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
     setPolaKop('');
     setPolaKepala('');
     setPolaEkor('');
-    setPolaResult(generatePolaAsKopKepalaEkor('', '', '', ''));
+    setPolaResult(generatePolaAsKopKepalaEkor('', '', '', '', polaAllowBB));
   }
 
   return (
@@ -519,6 +529,19 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
             }`}
           >
             {includeTwin ? '2D + Twin (25)' : '2D Unik (20)'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('generator-recap-panel')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-100 transition-colors hover:bg-emerald-500/25 cursor-pointer"
+          >
+            <ClipboardCheck className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+            Recap 5 AM
           </button>
 
           <button
@@ -701,11 +724,33 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
                 Bersihkan
               </button>
 
+              <label className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-500/[0.08] px-2.5 py-1.5 text-[11px] font-semibold text-cyan-100 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={bbfsAllowBB}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setBbfsAllowBB(checked);
+                    if (bbfsInput) {
+                      setBbfsResult(generateBbfsSplit(bbfsInput, bbfsAllowTwin, checked));
+                    }
+                  }}
+                  className="h-3.5 w-3.5 accent-cyan-400"
+                />
+                BB (Bolak-Balik)
+              </label>
+
               <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={bbfsAllowTwin}
-                  onChange={(e) => setBbfsAllowTwin(e.target.checked)}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setBbfsAllowTwin(checked);
+                    if (bbfsInput) {
+                      setBbfsResult(generateBbfsSplit(bbfsInput, checked, bbfsAllowBB));
+                    }
+                  }}
                   className="h-3.5 w-3.5 accent-amber-400"
                 />
                 Izinkan twin
@@ -819,12 +864,36 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
 
             <button
               type="button"
-              onClick={handleGeneratePola}
+              onClick={() => handleGeneratePola()}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-cyan-400/50 bg-cyan-500/20 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-cyan-500/30 cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5 text-cyan-200" aria-hidden="true" />
               Generate
             </button>
+
+            <label className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-500/[0.08] px-2.5 py-2 text-[11px] font-semibold text-cyan-100 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={polaAllowBB}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setPolaAllowBB(checked);
+                  if (polaAs || polaKop || polaKepala || polaEkor) {
+                    setPolaResult(
+                      generatePolaAsKopKepalaEkor(
+                        polaAs,
+                        polaKop,
+                        polaKepala,
+                        polaEkor,
+                        checked
+                      )
+                    );
+                  }
+                }}
+                className="h-3.5 w-3.5 accent-cyan-400"
+              />
+              BB (Bolak-Balik)
+            </label>
 
             <button
               type="button"
@@ -879,6 +948,17 @@ export function GeneratorView({ payload, onNotify }: GeneratorViewProps) {
           </div>
         </div>
       </section>
+
+      {/* PANEL 3: RECAP 5 ANGKA MAIN (BBFS) — Kena / Lewat */}
+      <div id="generator-recap-panel">
+        <RecapPanel
+          payload={payload}
+          defaultLogicFilter="generator"
+          compact
+          defaultDaysRange={7}
+          onNotify={onNotify}
+        />
+      </div>
     </div>
   );
 }

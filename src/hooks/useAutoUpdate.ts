@@ -39,7 +39,7 @@ async function triggerSafeReload(
   if ('serviceWorker' in navigator) {
     try {
       const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((reg) => reg.update().catch(() => undefined)));
+      await Promise.all(regs.map((reg) => reg.unregister().catch(() => false)));
     } catch {
       // Abaikan
     }
@@ -47,7 +47,7 @@ async function triggerSafeReload(
 
   window.setTimeout(() => {
     window.location.reload();
-  }, 450);
+  }, 400);
 }
 
 /**

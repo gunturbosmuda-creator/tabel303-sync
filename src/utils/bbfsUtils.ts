@@ -35,45 +35,93 @@ function cleanUniqueDigits(raw: string, maxLen = 10): string {
 }
 
 /**
- * Menghasilkan kombinasi permutasi (tanpa kembar) atau produk kartesius (dengan kembar)
+ * Menghasilkan semua permutasi unik (bolak-balik) dari satu angka string.
+ */
+function expandBolakBalik(items: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  for (const item of items) {
+    const chars = item.split('');
+    const used = new Array<boolean>(chars.length).fill(false);
+
+    const permute = (current: string) => {
+      if (current.length === chars.length) {
+        if (!seen.has(current)) {
+          seen.add(current);
+          out.push(current);
+        }
+        return;
+      }
+      for (let i = 0; i < chars.length; i += 1) {
+        if (used[i]) continue;
+        used[i] = true;
+        permute(current + chars[i]);
+        used[i] = false;
+      }
+    };
+
+    permute('');
+  }
+
+  return out;
+}
+
+/**
+ * Menghasilkan kombinasi (tanpa bolak-balik) atau permutasi (dengan BB/bolak-balik)
  * untuk panjang `length` dari string digit `digits`.
  */
 function generateCombos(
   digits: string[],
   length: number,
-  allowTwin: boolean
+  allowTwin: boolean,
+  allowBB: boolean
 ): string[] {
   if (digits.length === 0) return [];
   if (!allowTwin && digits.length < length) return [];
 
   const results: string[] = [];
 
-  if (allowTwin) {
-    const build = (current: string) => {
-      if (current.length === length) {
-        results.push(current);
-        return;
-      }
-      for (let i = 0; i < digits.length; i += 1) {
-        build(current + digits[i]);
-      }
-    };
-    build('');
+  if (allowBB) {
+    if (allowTwin) {
+      const build = (current: string) => {
+        if (current.length === length) {
+          results.push(current);
+          return;
+        }
+        for (let i = 0; i < digits.length; i += 1) {
+          build(current + digits[i]);
+        }
+      };
+      build('');
+    } else {
+      const used = new Array<boolean>(digits.length).fill(false);
+      const build = (current: string) => {
+        if (current.length === length) {
+          results.push(current);
+          return;
+        }
+        for (let i = 0; i < digits.length; i += 1) {
+          if (used[i]) continue;
+          used[i] = true;
+          build(current + digits[i]);
+          used[i] = false;
+        }
+      };
+      build('');
+    }
   } else {
-    const used = new Array<boolean>(digits.length).fill(false);
-    const build = (current: string) => {
+    // Kombinasi non-descending (tanpa urutan bolak-balik)
+    const build = (startIdx: number, current: string) => {
       if (current.length === length) {
         results.push(current);
         return;
       }
-      for (let i = 0; i < digits.length; i += 1) {
-        if (used[i]) continue;
-        used[i] = true;
-        build(current + digits[i]);
-        used[i] = false;
+      for (let i = startIdx; i < digits.length; i += 1) {
+        build(allowTwin ? i : i + 1, current + digits[i]);
       }
     };
-    build('');
+    build(0, '');
   }
 
   return results;
@@ -84,34 +132,37 @@ function generateCombos(
  */
 export function generateBbfsSplit(
   rawInput: string,
-  allowTwin: boolean
+  allowTwin: boolean,
+  allowBB = true
 ): BbfsSplitResult {
   const inputDigits = cleanUniqueDigits(rawInput, 10);
   const chars = inputDigits.split('');
 
   return {
     inputDigits,
-    list2D: generateCombos(chars, 2, allowTwin),
-    list3D: generateCombos(chars, 3, allowTwin),
-    list4D: generateCombos(chars, 4, allowTwin),
+    list2D: generateCombos(chars, 2, allowTwin, allowBB),
+    list3D: generateCombos(chars, 3, allowTwin, allowBB),
+    list4D: generateCombos(chars, 4, allowTwin, allowBB),
   };
 }
 
 /**
  * Generator Pola AS · KOP · KEPALA · EKOR dengan output 2D, 3D, dan 4D terpisah.
+ * Jika allowBB aktif, setiap hasil ikut dibolak-balik (deduplikasi otomatis).
  */
 export function generatePolaAsKopKepalaEkor(
   rawAs: string,
   rawKop: string,
   rawKepala: string,
-  rawEkor: string
+  rawEkor: string,
+  allowBB = false
 ): PolaSplitResult {
   const asArr = cleanUniqueDigits(rawAs, 10).split('');
   const kopArr = cleanUniqueDigits(rawKop, 10).split('');
   const kepalaArr = cleanUniqueDigits(rawKepala, 10).split('');
   const ekorArr = cleanUniqueDigits(rawEkor, 10).split('');
 
-  const list2D: string[] = [];
+  let list2D: string[] = [];
   if (kepalaArr.length > 0 && ekorArr.length > 0) {
     for (const k of kepalaArr) {
       for (const e of ekorArr) {
@@ -120,7 +171,7 @@ export function generatePolaAsKopKepalaEkor(
     }
   }
 
-  const list3D: string[] = [];
+  let list3D: string[] = [];
   if (kopArr.length > 0 && kepalaArr.length > 0 && ekorArr.length > 0) {
     for (const kp of kopArr) {
       for (const k of kepalaArr) {
@@ -131,7 +182,7 @@ export function generatePolaAsKopKepalaEkor(
     }
   }
 
-  const list4D: string[] = [];
+  let list4D: string[] = [];
   if (
     asArr.length > 0 &&
     kopArr.length > 0 &&
@@ -147,6 +198,12 @@ export function generatePolaAsKopKepalaEkor(
         }
       }
     }
+  }
+
+  if (allowBB) {
+    list2D = expandBolakBalik(list2D);
+    list3D = expandBolakBalik(list3D);
+    list4D = expandBolakBalik(list4D);
   }
 
   return { list2D, list3D, list4D };

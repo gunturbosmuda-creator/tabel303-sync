@@ -530,7 +530,7 @@ export function buildBosPredictions(params: {
     const bos = resolvePredixMarketInput(dataset, meta.key);
     const sched = resolveScheduleInfo(meta, bos.latestDrawDate ?? bos.lastDate, nowMs);
     const seed = hashBosSeed(
-      `${logicId}|${meta.key}|${sched.targetDate}|${bos.latestDrawRaw ?? ''}|${bos.drawCount}|${bos.counts.belum}|${dataset.lastUpdated}`
+      `${logicId}|${meta.key}|${sched.targetDate}|${bos.latestDrawRaw ?? ''}|${bos.drawCount}|${bos.counts.belum}`
     );
 
     const bosHotSet = new Set(bos.palingBanyak.map((h) => h.number));

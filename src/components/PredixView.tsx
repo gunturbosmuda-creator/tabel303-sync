@@ -6,6 +6,7 @@ import {
   Calculator,
   ChevronDown,
   ChevronUp,
+  ClipboardCheck,
   ClipboardPaste,
   Copy,
   Eye,
@@ -50,9 +51,11 @@ import type {
 } from '../engines/types';
 import type { ResultsPayload } from '../types';
 import { getPredixMarketSummaries } from '../engines/bosPredictionBuilder';
+import { buildRecapFromPayload } from '../engines/recapEngine';
 import { BosPredictionPanel } from './BosPredictionPanel';
 import { CrowdPanel } from './CrowdPanel';
 import { LowestPayoutPanel } from './LowestPayoutPanel';
+import { RecapPanel } from './RecapPanel';
 
 interface PredixViewProps {
   payload: ResultsPayload;
@@ -377,6 +380,7 @@ export function PredixView({
   const [showFormulaDetails, setShowFormulaDetails] = useState(false);
   const [showMobileTools, setShowMobileTools] = useState(false);
   const [showLogicInfo, setShowLogicInfo] = useState(false);
+  const [showRecapTab, setShowRecapTab] = useState(false);
 
   const [snapshots, setSnapshots] = useState<PredixSnapshot[]>(() =>
     activeEngine.loadSnapshots()
@@ -424,6 +428,12 @@ export function PredixView({
   const liveResult = useMemo(
     () => activeEngine.calculate(activeDataset, effectiveConfig),
     [activeEngine, activeDataset, effectiveConfig]
+  );
+
+  // Recap ringkas 3 hari terakhir untuk badge cepat & strip status pada tiap kartu pasaran
+  const quickRecap = useMemo(
+    () => buildRecapFromPayload(payload, 3),
+    [payload]
   );
 
   const rawDisplayedResult = openedSnapshot ? openedSnapshot.result : liveResult;
@@ -815,7 +825,7 @@ export function PredixView({
         {/* Sub-Menu / Registry Tab Logika (geser 1 baris di HP, wrap rapi di desktop) */}
         <div className="no-scrollbar flex flex-nowrap overflow-x-auto items-center gap-2 border-b border-white/10 pb-2.5 sm:flex-wrap sm:overflow-visible sm:pb-3">
           {visibleEngines.map((engine) => {
-            const active = engine.id === activeEngine.id;
+            const active = !showRecapTab && engine.id === activeEngine.id;
             const isCrowd = engine.id === 'logika_crowd' || engine.id === 'logika_crowd_100';
             const isHedge100 = engine.id === 'logika_hedge_100';
             const isLowest = engine.id === 'logika_lowest_payout';
@@ -823,7 +833,10 @@ export function PredixView({
               <button
                 key={engine.id}
                 type="button"
-                onClick={() => setActiveLogicId(engine.id)}
+                onClick={() => {
+                  setShowRecapTab(false);
+                  setActiveLogicId(engine.id);
+                }}
                 className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   active
                     ? isCrowd
@@ -850,6 +863,22 @@ export function PredixView({
 
           <button
             type="button"
+            onClick={() => setShowRecapTab(true)}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+              showRecapTab
+                ? 'border-amber-300/60 bg-amber-400/20 text-white shadow-sm'
+                : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-100 hover:bg-emerald-500/20'
+            }`}
+          >
+            <ClipboardCheck className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+            <span>Recap Hasil</span>
+            <span className="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-200 tabular-nums">
+              {quickRecap.entries.filter((e) => e.anyHit).length}/{quickRecap.entries.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowPluginModal(true)}
             className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-dashed border-white/25 bg-white/[0.03] px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-white/40 hover:bg-white/[0.07] hover:text-white cursor-pointer"
           >
@@ -857,6 +886,16 @@ export function PredixView({
             Tambah Logika
           </button>
         </div>
+
+        {showRecapTab ? (
+          <RecapPanel
+            payload={payload}
+            defaultLogicFilter="all"
+            defaultDaysRange={7}
+            onNotify={onNotify}
+          />
+        ) : (
+        <>
 
         {/* Baris Aksi Cepat Khusus HP (agar kartu prediksi langsung terlihat di atas) */}
         <div className="flex items-center gap-2 md:hidden">
@@ -943,6 +982,8 @@ export function PredixView({
           logicName={activeEngine.name}
           dataset={activeDataset}
           result={rawDisplayedResult}
+          latestRecapByMarket={quickRecap.latestByMarket}
+          onOpenRecap={() => setShowRecapTab(true)}
           onNotify={onNotify}
         />
 
@@ -1721,6 +1762,8 @@ export function PredixView({
         </section>
             </>
           )
+        )}
+        </>
         )}
 
         {/* Disclaimer Singkat */}
