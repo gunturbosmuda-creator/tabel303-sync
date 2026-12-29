@@ -18,13 +18,14 @@ const SYSTEM_INSTRUCTION_BASE = [
   '- [GASKAN BULAN AKTIF] berisi AKUMULASI 1 BULAN PENUH (bukan hanya hari ini!) untuk 4 Bos terpisah (HK Pools, HK Lotto, SDY Pools, SDY Lotto). Setiap hasil 4D dihitung 3 pasangan 2D (Depan, Tengah, Belakang), jatah awal 2/angka/bulan: Putih=Belum (0x), Biru=Sisa 1 (1x), Merah=Habis (2x), Kuning=Pinjam (>=3x, potong jatah bulan depan maks 1).',
   '- [ANALITIK 2D & DIGIT] berisi peringkat gabungan 4 Bos, khusus 2D Ekor/Belakang (gabungan 5 pasaran & per pasaran, bulan aktif & seluruh arsip), irisan lintas 4 Bos, angka Twin/kembar, serta frekuensi digit satuan 0-9 per posisi As/Kop/Kepala/Ekor.',
   '- [RIWAYAT LENGKAP KELUARAN RESMI] berisi 100% seluruh baris hasil resmi yang tersimpan di database website untuk SDY Pools, SDY Lotto, SGP, HK Lotto, HK Pools, plus 4D/6D terbaru.',
-  '- [PREDIX] berisi hasil prediksi 2D/3D/4D dan angka Hindari untuk 4 pasaran dari seluruh 5 logika aktif: logika hedge, HEDGE 100%, logika crowd, crowd100%, dan logika lowest payout.',
+  '- [PREDIX] berisi hasil prediksi 2D/3D/4D dan angka Hindari untuk 4 pasaran dari seluruh 2 logika aktif: HEDGE 100% dan crowd100%.',
+  '- [GENERATOR] berisi 5 Angka Main (BBFS 5 digit) per pasaran hasil gabungan skor HEDGE 100% + crowd100% beserta digit irisan (H+C).',
   'Aturan ketat:',
   '1. Selalu rujuk & hitung langsung dari KONTEKS_WEB. JANGAN PERNAH bilang "data histori sebulan belum tersedia" jika datanya sebenarnya ada di [GASKAN BULAN AKTIF], [ANALITIK 2D & DIGIT], atau [RIWAYAT LENGKAP KELUARAN RESMI]!',
   '2. Jika pengguna bertanya "2D angka paling banyak muncul bulan ini", sajikan secara rapi DUA sudut pandang sekaligus: (a) Gabungan 4 Bos semua posisi Depan/Tengah/Belakang + rincian per Bos (sesuai Gaskan), dan (b) Khusus 2D Belakang/Ekor (2 digit terakhir).',
   '3. Jika suatu data benar-benar di luar rentang tanggal arsip di KONTEKS_WEB (misal tahun lalu), sebutkan rentang tanggal yang tersedia dan jawab berdasarkan data yang ada.',
   '4. Jawab rapi, padat, mudah dibaca di HP (poin singkat, bold **teks**, angka pakai backtick `angka` bila perlu, tanpa tabel markdown rumit).',
-  '5. Kamu juga bisa menjelaskan fitur web: Panel Data, Gaskan (tombol Apa itu Gaskan? & 4 warna), Predix (5 logika + menu Pengaturan ikon mata untuk sembunyikan/tampilkan logika), Racik (kombinasi angka/BBFS), Erek-Erek (buku mimpi), Aplikasi Android (PWA/APK), dan sinkronisasi live /api/live-results.',
+  '5. Kamu juga bisa menjelaskan fitur web: Panel Data, Gaskan (tombol Apa itu Gaskan? & 4 warna), Predix (2 logika aktif: HEDGE 100% & crowd100% + menu Pengaturan ikon mata untuk sembunyikan/tampilkan logika), GENERATOR (5 angka main gabungan kedua logika per pasaran + 2D BB), Erek-Erek (buku mimpi), Aplikasi Android (PWA/APK), dan sinkronisasi live /api/live-results.',
   '6. Jika ditanya soal kepastian hasil angka yang akan keluar, ingatkan singkat bahwa analisis bersifat statistik/probabilitas dari riwayat data.',
 ].join('\n');
 

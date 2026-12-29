@@ -1,5 +1,6 @@
 import { buildBosPredictions } from '../engines/bosPredictionBuilder';
 import { buildDatasetFromTabel303 } from '../engines/datasetAdapter';
+import { buildGeneratorFromPayload } from '../engines/generatorEngine';
 import { PREDIX_ENGINES } from '../engines/logicRegistry';
 import type { NavSection, ResultsPayload } from '../types';
 import { BOS_LIST, calculateBosQuotas } from './gaskanUtils';
@@ -8,7 +9,7 @@ const NAV_LABELS: Record<NavSection, string> = {
   panel: 'Panel Data',
   gaskan: 'Gaskan',
   predix: 'Predix',
-  racik: 'Racik',
+  racik: 'GENERATOR',
   'erek-erek': 'Erek-Erek',
   'alur-logika': 'Alur Logika',
   android: 'Aplikasi Android',
@@ -119,7 +120,7 @@ function formatDigitRanking(counts: number[]): string {
 /**
  * Menyusun konteks data live & histori lengkap web PANEL1302 agar Asisten AI
  * dapat menjawab pertanyaan mendalam seputar keluaran harian/bulanan,
- * frekuensi 2D/ekor/digit, Gaskan (4 Bos), irisan lintas pasaran, dan 5 logika Predix.
+ * frekuensi 2D/ekor/digit, Gaskan (4 Bos), irisan lintas pasaran, dan logika Predix aktif.
  */
 export function buildSiteContextForAi(
   payload: ResultsPayload,
@@ -341,7 +342,7 @@ export function buildSiteContextForAi(
     lines.push(formatAllMarketRows(payload, 'sdy-6d', 'SDY 6D', 'SDY 6D terbaru', 10));
   }
 
-  // 4. Prediksi Predix saat ini untuk 4 pasaran & seluruh 5 logika aktif
+  // 4. Prediksi Predix saat ini untuk 4 pasaran & seluruh logika aktif
   try {
     const dataset = buildDatasetFromTabel303(payload);
     lines.push(`[PREDIX ${dataset.monthLabel} — ${PREDIX_ENGINES.length} LOGIKA AKTIF]`);
@@ -363,6 +364,19 @@ export function buildSiteContextForAi(
     }
   } catch {
     lines.push('[PREDIX] gagal sementara');
+  }
+
+  // 5. Output menu GENERATOR (5 Angka Main gabungan HEDGE 100% + crowd100%)
+  try {
+    const gen = buildGeneratorFromPayload(payload);
+    lines.push(`[GENERATOR — 5 ANGKA MAIN (${gen.monthLabel}, gabungan HEDGE 100% + crowd100%)]`);
+    for (const m of gen.markets) {
+      lines.push(
+        `- ${m.tabLabel} (${m.targetDate} ${m.drawTimeLabel}): 5 Angka Main=${m.mainDigitsSorted.join(' ')} (${m.mainDigitsCode}) | Irisan H+C=${m.overlapDigits.join(',') || '-'}`
+      );
+    }
+  } catch {
+    // Abaikan jika gagal hitung sementara
   }
 
   return lines.join('\n');

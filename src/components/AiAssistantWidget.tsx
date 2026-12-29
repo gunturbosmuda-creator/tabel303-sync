@@ -249,7 +249,7 @@ export function AiAssistantWidget({ payload, activeNav }: AiAssistantWidgetProps
                 <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs leading-relaxed text-slate-300">
                   Halo! Saya bisa membaca seluruh histori lengkap{' '}
                   <strong className="text-cyan-200">Panel Data</strong>, akumulasi bulanan{' '}
-                  <strong className="text-cyan-200">Gaskan</strong>, analitik 2D/ekor/digit, serta 5 logika{' '}
+                  <strong className="text-cyan-200">Gaskan</strong>, analitik 2D/ekor/digit, serta 2 logika{' '}
                   <strong className="text-amber-200">Predix</strong> (4 pasaran · 2D/3D/4D).
                   Mau tanya apa sekarang?
                 </div>

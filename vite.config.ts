@@ -5,8 +5,24 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
+const APP_VERSION = process.env.VERCEL_GIT_COMMIT_SHA
+  ? `${process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 8)}-${Date.now()}`
+  : `build-${Date.now()}`;
+
 export default defineConfig(() => {
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(APP_VERSION),
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          entryFileNames: 'assets/[name]-[hash].js',
+          chunkFileNames: 'assets/[name]-[hash].js',
+          assetFileNames: 'assets/[name]-[hash][extname]',
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -59,7 +75,17 @@ export default defineConfig(() => {
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/version.json'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/version\.json$/],
           runtimeCaching: [
+            {
+              urlPattern: /\/version\.json(\?.*)?$/i,
+              handler: 'NetworkOnly',
+            },
+            {
+              urlPattern: /^\/api\/.*/i,
+              handler: 'NetworkOnly',
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -94,6 +120,25 @@ export default defineConfig(() => {
           enabled: false,
         },
       }),
+      // Emit dist/version.json every production build so clients can detect updates and auto-reload.
+      {
+        name: 'emit-version-json',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) return;
+          const payload = {
+            version: APP_VERSION,
+            builtAt: new Date().toISOString(),
+          };
+          fs.writeFileSync(
+            path.join(distDir, 'version.json'),
+            JSON.stringify(payload, null, 2),
+            'utf-8'
+          );
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

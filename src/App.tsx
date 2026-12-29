@@ -1,17 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookMarked,
   Database,
   Grid2x2,
   Layers,
-  SlidersHorizontal,
+  Sparkles,
   WifiOff,
 } from 'lucide-react';
 import { DEFAULT_RESULTS_PAYLOAD, REPO_FILES } from './data/repoFiles';
 import { DataPanel } from './components/DataPanel';
 import { GaskanView } from './components/GaskanView';
 import { PredixView } from './components/PredixView';
-import { RacikView } from './components/RacikView';
+import { GeneratorView } from './components/GeneratorView';
 import { AlurLogikaView } from './components/AlurLogikaView';
 import { ErekErekView } from './components/ErekErekView';
 import { AndroidAppView } from './components/AndroidAppView';
@@ -20,6 +20,7 @@ import { ArchitectureView } from './components/ArchitectureView';
 import { SetupGuideView } from './components/SetupGuideView';
 import { RefreshTipsPopup } from './components/RefreshTipsPopup';
 import { AiAssistantWidget } from './components/AiAssistantWidget';
+import { useAutoUpdate } from './hooks/useAutoUpdate';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import type { DataSourceOrigin, NavSection, ResultsPayload } from './types';
 import {
@@ -46,7 +47,7 @@ const NAV_ITEMS: Array<{
   { id: 'panel', label: 'Panel Data', mobileLabel: 'Data', icon: Database },
   { id: 'gaskan', label: 'Gaskan', mobileLabel: 'Gaskan', icon: Grid2x2 },
   { id: 'predix', label: 'Predix', mobileLabel: 'Predix', icon: Layers },
-  { id: 'racik', label: 'Racik', mobileLabel: 'Racik', icon: SlidersHorizontal },
+  { id: 'racik', label: 'GENERATOR', mobileLabel: 'Generator', icon: Sparkles },
   { id: 'erek-erek', label: 'Erek-Erek', mobileLabel: 'Erek', icon: BookMarked },
 ];
 
@@ -171,9 +172,12 @@ export default function App() {
     };
   }, [savedUrl, savedToken]);
 
-  function notify(message: string, tone: 'info' | 'error' = 'info') {
+  const notify = useCallback((message: string, tone: 'info' | 'error' = 'info') => {
     setToast({ message, tone });
-  }
+  }, []);
+
+  // Cek pembaruan versi aplikasi otomatis & reload jika ada rilis baru
+  useAutoUpdate(notify);
 
   function handleUpdatePayload(next: ResultsPayload, origin: DataSourceOrigin) {
     setPayload(next);
@@ -352,7 +356,7 @@ export default function App() {
         )}
 
         {activeNav === 'racik' && (
-          <RacikView payload={effectivePayload} onNotify={notify} />
+          <GeneratorView payload={effectivePayload} onNotify={notify} />
         )}
 
         {activeNav === 'alur-logika' && <AlurLogikaView />}
@@ -408,7 +412,7 @@ export default function App() {
               onClick={() => navigateTo('racik')}
               className="text-slate-300 hover:text-amber-200 hover:underline cursor-pointer"
             >
-              Racik
+              GENERATOR
             </button>
             <button
               type="button"

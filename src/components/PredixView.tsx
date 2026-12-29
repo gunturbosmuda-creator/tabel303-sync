@@ -1969,16 +1969,14 @@ export function PredixView({
             <p className="text-xs leading-relaxed text-slate-300">
               Menu <span className="font-semibold text-white">predix</span> sudah memakai
               arsitektur registry terpisah. Saat ini tersedia{' '}
-              <span className="font-semibold text-emerald-300">logika hedge</span>,{' '}
-              <span className="font-semibold text-orange-300">logika crowd</span>, dan{' '}
-              <span className="font-semibold text-indigo-300">logika lowest payout</span>.
+              <span className="font-semibold text-emerald-300">HEDGE 100%</span> dan{' '}
+              <span className="font-semibold text-orange-300">crowd100%</span>.
             </p>
             <div className="rounded-xl border border-white/10 bg-[#080F1E] p-3 text-[11px] font-mono text-slate-200 space-y-1">
               <div className="text-cyan-300">src/engines/</div>
               <div>├─ types.ts (kontrak PredixLogicEngine)</div>
-              <div>├─ hedgeEngine.ts (aktif · anti-keramaian)</div>
-              <div>├─ crowdEngine.ts (aktif · deteksi hot spot)</div>
-              <div>├─ lowestPayoutEngine.ts (aktif · simulasi liabilitas)</div>
+              <div>├─ hedge100Engine.ts (aktif · anti-keramaian 1:1:1)</div>
+              <div>├─ crowd100Engine.ts (aktif · deteksi hot spot 1:1:1)</div>
               <div>└─ logicRegistry.ts (daftarkan engine baru)</div>
             </div>
             <p className="text-[11px] text-slate-400">
