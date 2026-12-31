@@ -1,10 +1,10 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2026-12-30 23:35:25 WIB",
-  "last_updated_iso": "2026-12-30T23:35:25.640110+07:00",
+  "last_updated": "2026-12-31 14:53:06 WIB",
+  "last_updated_iso": "2026-12-31T14:53:06.504116+07:00",
   "total_categories": 6,
-  "total_rows": 226,
+  "total_rows": 232,
   "categories": {
     "hk-sgp-sdy": {
       "label": "HK / SGP / SDY",
@@ -15,6 +15,12 @@
         "SDY"
       ],
       "rows": [
+        {
+          "Tanggal": "31-12-2026",
+          "HK": "-",
+          "SGP": "-",
+          "SDY": "0655"
+        },
         {
           "Tanggal": "30-12-2026",
           "HK": "5452",
@@ -266,6 +272,11 @@
       ],
       "rows": [
         {
+          "Tanggal": "31-12-2026",
+          "HK LOTTO 4D": "-",
+          "HK LOTTO": "-"
+        },
+        {
           "Tanggal": "30-12-2026",
           "HK LOTTO 4D": "0587",
           "HK LOTTO": "7493"
@@ -471,6 +482,11 @@
       ],
       "rows": [
         {
+          "Tanggal": "31-12-2026",
+          "SGP": "-",
+          "SGP 4D": "-"
+        },
+        {
           "Tanggal": "30-12-2026",
           "SGP": "9167",
           "SGP 4D": "2348"
@@ -675,6 +691,10 @@
       ],
       "rows": [
         {
+          "Tanggal": "31-12-2026",
+          "SDY 6D": "2176"
+        },
+        {
           "Tanggal": "30-12-2026",
           "SDY 6D": "5399"
         },
@@ -840,6 +860,10 @@
       ],
       "rows": [
         {
+          "Tanggal": "31-12-2026",
+          "HK 6D": "-"
+        },
+        {
           "Tanggal": "30-12-2026",
           "HK 6D": "3273"
         },
@@ -1004,6 +1028,10 @@
         "SDY LOTTO"
       ],
       "rows": [
+        {
+          "Tanggal": "31-12-2026",
+          "SDY LOTTO": "2352"
+        },
         {
           "Tanggal": "30-12-2026",
           "SDY LOTTO": "7983"
