@@ -1,10 +1,10 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2027-01-01 23:36:45 WIB",
-  "last_updated_iso": "2027-01-01T23:36:45.658515+07:00",
+  "last_updated": "2027-01-02 14:37:33 WIB",
+  "last_updated_iso": "2027-01-02T14:37:33.032125+07:00",
   "total_categories": 6,
-  "total_rows": 238,
+  "total_rows": 244,
   "categories": {
     "hk-sgp-sdy": {
       "label": "HK / SGP / SDY",
@@ -15,6 +15,12 @@
         "SDY"
       ],
       "rows": [
+        {
+          "Tanggal": "02-01-2027",
+          "HK": "-",
+          "SGP": "-",
+          "SDY": "9631"
+        },
         {
           "Tanggal": "01-01-2027",
           "HK": "6637",
@@ -278,6 +284,11 @@
       ],
       "rows": [
         {
+          "Tanggal": "02-01-2027",
+          "HK LOTTO 4D": "-",
+          "HK LOTTO": "-"
+        },
+        {
           "Tanggal": "01-01-2027",
           "HK LOTTO 4D": "2711",
           "HK LOTTO": "4058"
@@ -493,6 +504,11 @@
       ],
       "rows": [
         {
+          "Tanggal": "02-01-2027",
+          "SGP": "-",
+          "SGP 4D": "-"
+        },
+        {
           "Tanggal": "01-01-2027",
           "SGP": "2007",
           "SGP 4D": "-"
@@ -707,6 +723,10 @@
       ],
       "rows": [
         {
+          "Tanggal": "02-01-2027",
+          "SDY 6D": "3469"
+        },
+        {
           "Tanggal": "01-01-2027",
           "SDY 6D": "5787"
         },
@@ -880,6 +900,10 @@
       ],
       "rows": [
         {
+          "Tanggal": "02-01-2027",
+          "HK 6D": "-"
+        },
+        {
           "Tanggal": "01-01-2027",
           "HK 6D": "3928"
         },
@@ -1052,6 +1076,10 @@
         "SDY LOTTO"
       ],
       "rows": [
+        {
+          "Tanggal": "02-01-2027",
+          "SDY LOTTO": "4550"
+        },
         {
           "Tanggal": "01-01-2027",
           "SDY LOTTO": "8452"
