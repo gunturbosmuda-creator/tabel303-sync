@@ -1,8 +1,8 @@
 {
   "source": "https://tabel303.com/",
   "timezone": "Asia/Jakarta",
-  "last_updated": "2027-01-02 14:37:33 WIB",
-  "last_updated_iso": "2027-01-02T14:37:33.032125+07:00",
+  "last_updated": "2027-01-02 18:14:14 WIB",
+  "last_updated_iso": "2027-01-02T18:14:14.590641+07:00",
   "total_categories": 6,
   "total_rows": 244,
   "categories": {
@@ -18,7 +18,7 @@
         {
           "Tanggal": "02-01-2027",
           "HK": "-",
-          "SGP": "-",
+          "SGP": "2156",
           "SDY": "9631"
         },
         {
@@ -505,8 +505,8 @@
       "rows": [
         {
           "Tanggal": "02-01-2027",
-          "SGP": "-",
-          "SGP 4D": "-"
+          "SGP": "2156",
+          "SGP 4D": "1394"
         },
         {
           "Tanggal": "01-01-2027",
